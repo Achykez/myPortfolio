@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import styled from "styled-components";
 import Link from "next/link";
 import { ThemeToggle } from "./ThemeToggle";
@@ -100,6 +100,15 @@ const Right = styled.div`display: flex; align-items: center; gap: var(--space-sm
 
 const Panel = styled.div`
   display: none;
+  /* An overlay under the bar, not part of the page flow: opening or closing it must never move the content,
+     or in-page links land in the wrong place. */
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: calc(100dvh - 4.5rem);
+  overflow-y: auto;
+  border-bottom: var(--rule-hair) solid var(--color-rule);
   border-top: var(--rule-hair) solid var(--color-rule);
   padding: var(--space-md) var(--gutter) var(--space-lg);
   background-color: var(--color-paper);
@@ -113,8 +122,17 @@ export function Navigation() {
   const active = useActiveSection(navLinks.map((l) => l.href.slice(1)));
 
   const handleHomeClick = () => {
+    setMobileMenuOpen(false);
     router.push("/");
   };
+
+  // Escape closes the menu.
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMobileMenuOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mobileMenuOpen]);
 
   const handleLinkClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
