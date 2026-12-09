@@ -1,31 +1,25 @@
 import type { Metadata } from 'next';
-import localFont from 'next/font/local';
+import { Hedvig_Letters_Serif, Geist } from 'next/font/google';
 import './globals.css';
 import { ThemeProvider } from '../contexts/ThemeContext';
 import StyledComponentsRegistry from '../lib/StyledComponentsRegistry';
 import { PageLoaderWrapper } from '../components/PageLoaderWrapper';
 
-const inter = localFont({
-  src: [
-    {
-      path: '../assets/fonts/Inter-Regular.woff2',
-      weight: '400',
-      style: 'normal',
-    },
-    {
-      path: '../assets/fonts/Inter-SemiBold.woff2',
-      weight: '600',
-      style: 'normal',
-    },
-    {
-      path: '../assets/fonts/Inter-Bold.woff2',
-      weight: '700',
-      style: 'normal',
-    },
-  ],
-  variable: '--font-inter',
+const display = Hedvig_Letters_Serif({
+  weight: '400',
+  subsets: ['latin'],
+  variable: '--font-hedvig',
   display: 'swap',
 });
+
+const body = Geist({
+  subsets: ['latin'],
+  variable: '--font-geist',
+  display: 'swap',
+});
+
+// Sets data-theme before first paint so a saved dark mode does not flash light.
+const themeScript = `(function(){try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})()`;
 
 export const metadata: Metadata = {
   title: 'Achike Chude | Lead Engineer & Fullstack Developer',
@@ -57,8 +51,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={inter.variable}>
+    <html lang="en" suppressHydrationWarning className={`${display.variable} ${body.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body>
         <StyledComponentsRegistry>
           <ThemeProvider>
             <PageLoaderWrapper>{children}</PageLoaderWrapper>

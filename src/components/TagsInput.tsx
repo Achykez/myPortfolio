@@ -90,7 +90,7 @@ const TagsContainer = styled.div`
 
   &:focus-within {
     border-color: ${({ theme }) => theme.colors.accent};
-    box-shadow: 0 0 0 3px ${({ theme }) => `${theme.colors.accent}20`};
+    box-shadow: 0 0 0 3px ${({ theme }) => `color-mix(in oklab, ${theme.colors.accent} 20%, transparent)`};
   }
 `;
 
@@ -99,8 +99,8 @@ const Tag = styled.div`
   align-items: center;
   gap: 0.5rem;
   padding: 0.375rem 0.75rem;
-  background: ${({ theme }) => theme.colors.accent}20;
-  border: 1px solid ${({ theme }) => theme.colors.accent}40;
+  background: color-mix(in oklab, ${({ theme }) => theme.colors.accent} 20%, transparent);
+  border: 1px solid color-mix(in oklab, ${({ theme }) => theme.colors.accent} 40%, transparent);
   border-radius: 6px;
   font-size: 0.875rem;
 `;

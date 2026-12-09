@@ -84,7 +84,7 @@ const Backdrop = styled(motion.div)`
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.7);
+  background: color-mix(in oklab, var(--color-ink) 70%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -100,7 +100,7 @@ const Modal = styled(motion.div)`
   max-width: 400px;
   width: 100%;
   position: relative;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-sheet);
   text-align: center;
 
   @media (max-width: ${({ theme }) => theme.breakpoints.mobile}) {

@@ -1,13 +1,14 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import styled from "styled-components";
-import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { ThemeToggle } from "./ThemeToggle";
+import { SoundToggle } from "./SoundToggle";
 import { FiMenu, FiX } from "react-icons/fi";
 import { LogoIcon } from "@/assets";
 import { useRouter } from "next/navigation";
+import { useActiveSection } from "./sections/shared";
 
 const navLinks = [
   { name: "Home", href: "#home" },
@@ -28,205 +29,92 @@ const getNavLinks = () => {
   return links;
 };
 
-const Nav = styled.nav<{ $scrolled: boolean }>`
-  position: fixed;
+const Bar = styled.header`
+  position: sticky;
   top: 0;
-  left: 0;
-  right: 0;
-  z-index: 1000;
-  background: ${({ theme, $scrolled }) =>
-    $scrolled ? `${theme.colors.bg}dd` : "transparent"};
-  backdrop-filter: ${({ $scrolled }) => ($scrolled ? "blur(10px)" : "none")};
-  transition: all 0.3s ease;
-  border-bottom: ${({ theme, $scrolled }) =>
-    $scrolled ? `1px solid ${theme.colors.border}` : "none"};
+  z-index: var(--z-sticky-nav);
+  background-color: var(--color-paper);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
 `;
 
-const NavContainer = styled.div`
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 1rem 2rem;
+const Inner = styled.nav`
+  max-width: var(--container);
+  margin-inline: auto;
+  padding: var(--space-sm) var(--gutter);
   display: flex;
+  align-items: center;
   justify-content: space-between;
+  gap: var(--space-lg);
+`;
+
+const Home = styled.button`
+  display: inline-flex;
   align-items: center;
-
-  @media (max-width: ${({ theme }) => theme.breakpoints.mobile}) {
-    padding: 1rem;
-  }
-`;
-
-const LogoWrapper = styled.div`
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-`;
-
-const DesktopNavLinks = styled.div`
-  display: flex;
-  gap: 2rem;
-  align-items: center;
-
-  @media (max-width: ${({ theme }) => theme.breakpoints.mobile}) {
-    display: none;
-  }
-`;
-
-const NavLinkBase = styled(motion.a)`
-  color: ${({ theme }) => theme.colors.text};
-  text-decoration: none;
-  font-size: 0.95rem;
-  font-weight: ${({ theme }) => theme.fonts.weight.medium};
-  position: relative;
-  cursor: pointer;
-  transition: color 0.3s ease;
-
-  &:hover {
-    color: ${({ theme }) => theme.colors.accent};
-  }
-
-  &::after {
-    content: "";
-    position: absolute;
-    bottom: -4px;
-    left: 0;
-    width: 0;
-    height: 2px;
-    background: ${({ theme }) => theme.colors.accent};
-    transition: width 0.3s ease;
-  }
-
-  &:hover::after {
-    width: 100%;
-  }
-`;
-
-const NavLink = NavLinkBase;
-const StyledNextLink = styled(Link)`
-  color: ${({ theme }) => theme.colors.text};
-  text-decoration: none;
-  font-size: 0.95rem;
-  font-weight: ${({ theme }) => theme.fonts.weight.medium};
-  position: relative;
-  cursor: pointer;
-  transition: color 0.3s ease;
-
-  &:hover {
-    color: ${({ theme }) => theme.colors.accent};
-  }
-
-  &::after {
-    content: "";
-    position: absolute;
-    bottom: -4px;
-    left: 0;
-    width: 0;
-    height: 2px;
-    background: ${({ theme }) => theme.colors.accent};
-    transition: width 0.3s ease;
-  }
-
-  &:hover::after {
-    width: 100%;
-  }
-`;
-
-const MobileMenuButton = styled(motion.button)`
-  display: none;
+  padding: 0;
+  border: 0;
   background: none;
-  border: none;
-  color: ${({ theme }) => theme.colors.text};
-  font-size: 1.5rem;
-  cursor: pointer;
-  padding: 0.5rem;
-
-  @media (max-width: ${({ theme }) => theme.breakpoints.mobile}) {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
+  color: var(--color-ink);
 `;
 
-const MobileMenu = styled(motion.div)`
-  position: fixed;
-  top: 0;
-  right: 0;
-  width: 280px;
-  height: 100vh;
-  background: ${({ theme }) => theme.colors.bg};
-  border-left: 1px solid ${({ theme }) => theme.colors.border};
-  padding: 2rem;
+const Links = styled.div`
   display: flex;
-  flex-direction: column;
-  gap: 2rem;
-  z-index: 1001;
-  box-shadow: -4px 0 20px rgba(0, 0, 0, 0.1);
+  align-items: center;
+  gap: var(--space-lg);
+  @media (max-width: ${({ theme }) => theme.breakpoints.tablet}) { display: none; }
 `;
 
-const MobileNavLinks = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  margin-top: 2rem;
-`;
-
-const MobileNavLinkBase = styled(motion.a)`
-  color: ${({ theme }) => theme.colors.text};
+const linkStyle = `
+  position: relative;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-ink);
   text-decoration: none;
-  font-size: 1.1rem;
-  font-weight: ${({ theme }) => theme.fonts.weight.medium};
-  padding: 0.5rem 0;
-  cursor: pointer;
-  transition: color 0.3s ease;
-
-  &:hover {
-    color: ${({ theme }) => theme.colors.accent};
-  }
+  padding-block: var(--space-xs);
+  /* Rolling label: the text slides up and a copy slides in from below. */
+  .roll { display: inline-grid; overflow: clip; }
+  .roll > span { grid-area: 1 / 1; transition: transform var(--dur-long) var(--ease-out); }
+  .roll > span + span { transform: translateY(110%); }
+  &:hover .roll > span:first-child, &:focus-visible .roll > span:first-child { transform: translateY(-110%); }
+  &:hover .roll > span + span, &:focus-visible .roll > span + span { transform: none; }
+  &[aria-current='true'] .roll { box-shadow: inset 0 -2px 0 var(--color-accent); }
 `;
 
-const MobileNavLink = MobileNavLinkBase;
+const AnchorLink = styled.a`${linkStyle}`;
+const RouteLink = styled(Link)`${linkStyle}`;
 
-const StyledMobileNextLink = styled(Link)`
-  color: ${({ theme }) => theme.colors.text};
-  text-decoration: none;
-  font-size: 1.1rem;
-  font-weight: ${({ theme }) => theme.fonts.weight.medium};
-  padding: 0.5rem 0;
-  cursor: pointer;
-  transition: color 0.3s ease;
-
-  &:hover {
-    color: ${({ theme }) => theme.colors.accent};
-  }
+const MenuButton = styled.button`
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: var(--rule-hair) solid var(--color-ink);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-ink);
+  font-size: 1.4rem;
+  @media (max-width: ${({ theme }) => theme.breakpoints.tablet}) { display: inline-flex; }
 `;
 
-const Overlay = styled(motion.div)`
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  z-index: 1000;
-  backdrop-filter: blur(2px);
+const Right = styled.div`display: flex; align-items: center; gap: var(--space-sm);`;
+
+const Panel = styled.div`
+  display: none;
+  border-top: var(--rule-hair) solid var(--color-rule);
+  padding: var(--space-md) var(--gutter) var(--space-lg);
+  background-color: var(--color-paper);
+  @media (max-width: ${({ theme }) => theme.breakpoints.tablet}) { display: grid; gap: var(--space-2xs); }
+  a { font-size: var(--text-lg); padding-block: var(--space-sm); border-bottom: var(--rule-hair) solid var(--color-rule); }
 `;
 
 export function Navigation() {
-  const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const router = useRouter();
+  const active = useActiveSection(navLinks.map((l) => l.href.slice(1)));
 
   const handleHomeClick = () => {
     router.push("/");
   };
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
 
   const handleLinkClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -244,111 +132,44 @@ export function Navigation() {
   };
 
   const links = getNavLinks();
+  const roll = (name: string) => (
+    <span className="roll"><span>{name}</span><span aria-hidden>{name}</span></span>
+  );
+  const renderLink = (link: { name: string; href: string }) =>
+    link.href.startsWith("/") ? (
+      <RouteLink key={link.href} href={link.href} onClick={(e) => handleLinkClick(e, link.href)}>
+        {roll(link.name)}
+      </RouteLink>
+    ) : (
+      <AnchorLink key={link.href} href={link.href} aria-current={active === link.href.slice(1) ? 'true' : undefined} onClick={(e) => handleLinkClick(e, link.href)}>
+        {roll(link.name)}
+      </AnchorLink>
+    );
 
   return (
-    <>
-      <Nav $scrolled={scrolled}>
-        <NavContainer>
-          <LogoWrapper onClick={handleHomeClick}>
-            <LogoIcon width={70} height={70} />
-          </LogoWrapper>
-
-          <DesktopNavLinks>
-            {links.map((link) => {
-              // Use Next.js Link for admin, regular anchor for hash links
-              if (link.href.startsWith("/")) {
-                return (
-                  <motion.div key={link.href} whileHover={{ y: -2 }}>
-                    <StyledNextLink
-                      href={link.href}
-                      onClick={(e) => handleLinkClick(e, link.href)}>
-                      {link.name}
-                    </StyledNextLink>
-                  </motion.div>
-                );
-              }
-              return (
-                <NavLink
-                  key={link.href}
-                  href={link.href}
-                  onClick={(e) => handleLinkClick(e, link.href)}
-                  whileHover={{ y: -2 }}>
-                  {link.name}
-                </NavLink>
-              );
-            })}
-            <ThemeToggle />
-          </DesktopNavLinks>
-
-          <MobileMenuButton
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            whileTap={{ scale: 0.9 }}>
-            {mobileMenuOpen ? <FiX /> : <FiMenu />}
-          </MobileMenuButton>
-        </NavContainer>
-      </Nav>
-
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <>
-            <Overlay
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setMobileMenuOpen(false)}
-            />
-            <MobileMenu
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ type: "spring", damping: 25, stiffness: 200 }}>
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                }}>
-                <LogoWrapper
-                  onClick={handleHomeClick}>
-                  <LogoIcon width={50} height={50} />
-                </LogoWrapper>
-                <ThemeToggle />
-              </div>
-              <MobileNavLinks>
-                {links.map((link, index) => {
-                  // Use Next.js Link for admin, regular anchor for hash links
-                  if (link.href.startsWith("/")) {
-                    return (
-                      <motion.div
-                        key={link.href}
-                        initial={{ opacity: 0, x: 20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: index * 0.1 }}>
-                        <StyledMobileNextLink
-                          href={link.href}
-                          onClick={(e) => handleLinkClick(e, link.href)}>
-                          {link.name}
-                        </StyledMobileNextLink>
-                      </motion.div>
-                    );
-                  }
-                  return (
-                    <MobileNavLink
-                      key={link.href}
-                      href={link.href}
-                      onClick={(e) => handleLinkClick(e, link.href)}
-                      initial={{ opacity: 0, x: 20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: index * 0.1 }}>
-                      {link.name}
-                    </MobileNavLink>
-                  );
-                })}
-              </MobileNavLinks>
-            </MobileMenu>
-          </>
-        )}
-      </AnimatePresence>
-    </>
+    <Bar>
+      <Inner aria-label="Primary">
+        <Home type="button" onClick={handleHomeClick} aria-label="Achike Chude, home">
+          <LogoIcon width={44} height={44} />
+        </Home>
+        <Links>
+          {links.map(renderLink)}
+          <SoundToggle />
+          <ThemeToggle />
+        </Links>
+        <Right>
+          <span className="mobile-only"><SoundToggle /></span>
+          <span className="mobile-only"><ThemeToggle /></span>
+          <MenuButton
+            type="button"
+            aria-expanded={mobileMenuOpen}
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+            {mobileMenuOpen ? <FiX aria-hidden /> : <FiMenu aria-hidden />}
+          </MenuButton>
+        </Right>
+      </Inner>
+      {mobileMenuOpen && <Panel>{links.map(renderLink)}</Panel>}
+    </Bar>
   );
 }

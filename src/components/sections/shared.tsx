@@ -1,14 +1,14 @@
 'use client';
 
-import React, { useSyncExternalStore } from 'react';
-import styled from 'styled-components';
-import { motion, useMotionValue, useSpring, useReducedMotion } from 'framer-motion';
+import React, { useEffect, useRef, useState } from 'react';
+import styled, { css } from 'styled-components';
 import {
   FaGithub, FaLinkedin, FaReact, FaNode, FaCss3Alt,
 } from 'react-icons/fa';
+import { FiCpu } from 'react-icons/fi';
 import {
   SiNextdotjs, SiTypescript, SiJavascript, SiMysql, SiPython, SiElectron,
-  SiMongodb, SiExpo, SiPostgresql, SiTailwindcss, SiExpress, SiGo, SiDotnet, SiRedux,
+  SiMongodb, SiRust, SiExpo, SiPostgresql, SiTailwindcss, SiExpress, SiGo, SiDotnet, SiRedux,
 } from 'react-icons/si';
 
 export const iconMap: Record<string, React.ReactNode> = {
@@ -17,83 +17,173 @@ export const iconMap: Record<string, React.ReactNode> = {
   SiTypescript: <SiTypescript />, SiJavascript: <SiJavascript />, SiMysql: <SiMysql />,
   SiPython: <SiPython />, SiElectron: <SiElectron />, SiMongodb: <SiMongodb />,
   SiExpo: <SiExpo />, SiPostgresql: <SiPostgresql />, SiTailwindcss: <SiTailwindcss />,
-  SiExpress: <SiExpress />, SiGo: <SiGo />, SiDotnet: <SiDotnet />, SiRedux: <SiRedux />,
+  SiExpress: <SiExpress />, SiGo: <SiGo />, SiDotnet: <SiDotnet />, SiRedux: <SiRedux />, SiRust: <SiRust />, FiCpu: <FiCpu />,
 };
 
-export const fadeInUp = {
-  hidden: { opacity: 0, y: 28 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] as const } },
-};
-
-export const stagger = {
-  hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: { staggerChildren: 0.09 } },
-};
-
-export const revealProps = {
-  initial: 'hidden',
-  whileInView: 'visible',
-  viewport: { once: true, amount: 'some' },
-  variants: stagger,
-} as const;
-
-export const Section = styled(motion.section)`
+/** Crop marks: eight 1px ticks set off the corners of a printed piece. */
+export const cropMarks = css`
   position: relative;
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 7rem 2rem;
-  @media (max-width: ${({ theme }) => theme.breakpoints.mobile}) {
-    padding: 4.5rem 1.25rem;
+  --l: 8px;
+  --o: 12px;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--o));
+    pointer-events: none;
+    background:
+      linear-gradient(var(--color-mark), var(--color-mark)) 0 var(--o) / var(--l) 1px no-repeat,
+      linear-gradient(var(--color-mark), var(--color-mark)) var(--o) 0 / 1px var(--l) no-repeat,
+      linear-gradient(var(--color-mark), var(--color-mark)) 100% var(--o) / var(--l) 1px no-repeat,
+      linear-gradient(var(--color-mark), var(--color-mark)) calc(100% - var(--o)) 0 / 1px var(--l) no-repeat,
+      linear-gradient(var(--color-mark), var(--color-mark)) 0 calc(100% - var(--o)) / var(--l) 1px no-repeat,
+      linear-gradient(var(--color-mark), var(--color-mark)) var(--o) 100% / 1px var(--l) no-repeat,
+      linear-gradient(var(--color-mark), var(--color-mark)) 100% calc(100% - var(--o)) / var(--l) 1px no-repeat,
+      linear-gradient(var(--color-mark), var(--color-mark)) calc(100% - var(--o)) 100% / 1px var(--l) no-repeat;
   }
 `;
 
-export const Eyebrow = styled(motion.p)`
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: ${({ theme }) => theme.colors.accent};
-  margin-bottom: 0.75rem;
+/** One printed control: 1px ink border, a second rule inset 2px. On hover an ink disc rises from below and the label flips. */
+export const printed = css`
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 48px;
+  padding: 0 var(--space-lg);
+  border: var(--rule-hair) solid var(--color-ink);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-ink);
+  font-weight: 500;
+  text-decoration: none;
+  transition: color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    left: 50%;
+    top: 100%;
+    width: 140%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--color-ink);
+    transform: translate(-50%, 0) scale(0);
+    transform-origin: 50% 0;
+    transition: transform var(--dur-long) var(--ease-out);
+  }
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border: var(--rule-hair) solid var(--color-mark);
+    border-radius: var(--radius-pill);
+    pointer-events: none;
+  }
+  &:hover:not(:disabled), &:focus-visible { color: var(--color-paper); }
+  &:hover:not(:disabled)::before, &:focus-visible::before { transform: translate(-50%, -50%) scale(1); }
+  &:active { transform: translateY(1px); }
+  &:disabled, &[aria-disabled='true'] { opacity: 0.5; cursor: not-allowed; }
 `;
 
-export const SectionTitle = styled(motion.h2)`
-  font-size: clamp(2rem, 4.5vw, 3rem);
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-  color: ${({ theme }) => theme.colors.text};
-  margin-bottom: 3rem;
-  max-width: 18ch;
+export const printedPrimary = css`
+  ${printed}
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
 `;
 
-/** Magnetic wrapper: element drifts toward the cursor. Disabled for reduced motion. */
-export function Magnetic({ children, strength = 0.3 }: { children: React.ReactNode; strength?: number }) {
-  const reduce = useReducedMotion();
-  const x = useSpring(useMotionValue(0), { stiffness: 220, damping: 18 });
-  const y = useSpring(useMotionValue(0), { stiffness: 220, damping: 18 });
-  return (
-    <motion.div
-      style={{ x, y, display: 'inline-block' }}
-      onMouseMove={(e) => {
-        if (reduce) return;
-        const r = e.currentTarget.getBoundingClientRect();
-        x.set((e.clientX - r.left - r.width / 2) * strength);
-        y.set((e.clientY - r.top - r.height / 2) * strength);
-      }}
-      onMouseLeave={() => { x.set(0); y.set(0); }}>
-      {children}
-    </motion.div>
-  );
+export const Section = styled.section`
+  max-width: var(--container);
+  margin-inline: auto;
+  padding: var(--section-gap-s) var(--gutter) 0;
+  scroll-margin-top: var(--space-2xl);
+`;
+
+/** A set opens with an ink rule; the heading sits in the left columns, the content to its right. */
+export const SectionHead = styled.div`
+  position: relative;
+  border-top: var(--rule-hair) solid var(--color-ink);
+  padding-top: var(--space-md);
+  margin-bottom: var(--space-xl);
+  /* Where scroll-driven animation exists, an orange guide draws along the rule as the section arrives. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      &::after {
+        content: '';
+        position: absolute;
+        top: -2px;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        background: var(--color-accent);
+        transform-origin: left;
+        animation: head-draw linear both;
+        animation-timeline: view();
+        animation-range: entry 10% entry 90%;
+      }
+    }
+  }
+  @keyframes head-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+`;
+
+export const SectionTitle = styled.h2`
+  font-size: var(--text-section);
+`;
+
+export const TwoCol = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: var(--gap-columns);
+  @media (max-width: ${({ theme }) => theme.breakpoints.tablet}) { grid-template-columns: minmax(0, 1fr); }
+`;
+
+export const Label = styled.span`
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+`;
+
+export const InlineLink = styled.a`
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule);
+  &:hover { text-decoration-color: var(--color-accent); }
+`;
+
+/** The section whose body crosses the middle of the viewport. Drives the nav and the section rail. */
+export function useActiveSection(ids: string[]) {
+  const [active, setActive] = useState(ids[0]);
+  const key = ids.join(',');
+  useEffect(() => {
+    const els = key.split(',').map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((en) => en.isIntersecting && setActive(en.target.id)),
+      { rootMargin: '-40% 0px -55% 0px' },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [key]);
+  return active;
 }
 
-/** True on phones/tablets or touch-only devices. Used to skip GPU-heavy effects. */
-export function useLightMode() {
-  return useSyncExternalStore(
-    (cb) => {
-      const m = window.matchMedia('(max-width: 1024px), (hover: none)');
-      m.addEventListener('change', cb);
-      return () => m.removeEventListener('change', cb);
-    },
-    () => window.matchMedia('(max-width: 1024px), (hover: none)').matches,
-    () => false,
+/** Drifts toward the pointer. Fine pointers only, off for reduced motion; transform only. */
+export function Magnetic({ children, strength = 0.22 }: { children: React.ReactNode; strength?: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const skip = () => window.matchMedia('(pointer: coarse), (prefers-reduced-motion: reduce)').matches;
+  return (
+    <span
+      ref={ref}
+      style={{ display: 'inline-block', transition: 'transform var(--dur-short) var(--ease-out)' }}
+      onPointerMove={(e) => {
+        if (skip() || !ref.current) return;
+        const r = ref.current.getBoundingClientRect();
+        ref.current.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * strength}px, ${(e.clientY - r.top - r.height / 2) * strength}px)`;
+      }}
+      onPointerLeave={() => { if (ref.current) ref.current.style.transform = ''; }}>
+      {children}
+    </span>
   );
 }

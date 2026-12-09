@@ -161,7 +161,7 @@ const Backdrop = styled(motion.div)`
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.7);
+  background: color-mix(in oklab, var(--color-ink) 70%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -177,7 +177,7 @@ const Modal = styled(motion.div)`
   width: 100%;
   max-height: 85vh;
   position: relative;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-sheet);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -270,8 +270,8 @@ const ModalTags = styled.div`
 const TagBadge = styled.span`
   display: inline-block;
   padding: 0.375rem 0.75rem;
-  background: ${({ theme }) => theme.colors.accent}15;
-  border: 1px solid ${({ theme }) => theme.colors.accent}30;
+  background: color-mix(in oklab, ${({ theme }) => theme.colors.accent} 15%, transparent);
+  border: 1px solid color-mix(in oklab, ${({ theme }) => theme.colors.accent} 30%, transparent);
   border-radius: 6px;
   font-size: 0.75rem;
   font-weight: ${({ theme }) => theme.fonts.weight.medium};
@@ -316,12 +316,12 @@ const StoreLink = styled.a<{ $storeType: 'appstore' | 'playstore' }>`
   transition: all 0.3s ease;
   padding: 0.5rem 0.75rem;
   border-radius: 8px;
-  background: ${({ theme }) => `${theme.colors.accent}10`};
+  background: ${({ theme }) => `color-mix(in oklab, ${theme.colors.accent} 10%, transparent)`};
   border: 1px solid ${({ theme }) => theme.colors.border};
 
   &:hover {
     color: ${({ theme }) => theme.colors.buttonHover};
-    background: ${({ theme }) => `${theme.colors.accent}20`};
+    background: ${({ theme }) => `color-mix(in oklab, ${theme.colors.accent} 20%, transparent)`};
     border-color: ${({ theme }) => theme.colors.accent};
     transform: translateY(-2px);
   }

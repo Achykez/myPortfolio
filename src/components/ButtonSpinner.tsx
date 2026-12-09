@@ -14,8 +14,8 @@ const Spinner = styled.div`
   display: inline-block;
   width: 16px;
   height: 16px;
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  border-top-color: #ffffff;
+  border: 2px solid color-mix(in oklab, currentColor 30%, transparent);
+  border-top-color: currentColor;
   border-radius: 50%;
   animation: ${spin} 0.8s linear infinite;
   margin-right: 0.5rem;

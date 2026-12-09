@@ -5,17 +5,21 @@ import { ThemeProvider as StyledThemeProvider } from "styled-components";
 import { useTheme } from "../contexts/ThemeContext";
 import { featuredProjects, suspendedProjects } from "../data";
 import { Navigation } from "./Navigation";
+import { SectionRail } from "./SectionRail";
+import { ClickSound } from "./ClickSound";
+import { Cursor } from "./Cursor";
 import { ComingSoonModal } from "./ComingSoonModal";
 import { ProjectDetailModal } from "./ProjectDetailModal";
 import { Project } from "../types/project";
-import { Backdrop } from "./sections/Backdrop";
 import { Hero } from "./sections/Hero";
+import { Ticker } from "./sections/Ticker";
 import { Services } from "./sections/Services";
 import { TechStack } from "./sections/TechStack";
 import { Projects } from "./sections/Projects";
 import { Experience } from "./sections/Experience";
 import { About } from "./sections/About";
 import { Contact } from "./sections/Contact";
+import { Footer } from "./sections/Footer";
 
 export function PageContent() {
   const { theme } = useTheme();
@@ -57,10 +61,13 @@ export function PageContent() {
 
   return (
     <StyledThemeProvider theme={theme}>
-      <Backdrop />
       <Navigation />
+      <SectionRail />
+      <ClickSound />
+      <Cursor />
       <main>
         <Hero />
+        <Ticker />
         <Services />
         <TechStack />
         <Projects
@@ -76,6 +83,7 @@ export function PageContent() {
         <About />
         <Contact />
       </main>
+      <Footer />
       <ComingSoonModal
         isOpen={comingSoonModal.isOpen}
         onClose={() => setComingSoonModal({ isOpen: false, storeType: "appstore" })}

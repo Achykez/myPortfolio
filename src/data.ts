@@ -1,7 +1,7 @@
 // Skills and Social Links Data for Portfolio (TypeScript)
 import type { Project } from './types/project';
 
-export type SkillCategory = 'Frontend' | 'Backend' | 'Mobile' | 'Data' | 'Desktop';
+export type SkillCategory = 'Frontend' | 'Backend' | 'Mobile' | 'Data' | 'Desktop' | 'AI';
 
 export interface Skill {
   id: number;
@@ -14,6 +14,8 @@ export interface Skill {
 }
 
 export const skills: Skill[] = [
+  { id: 18, tech: 'Prompt engineering', icon: 'FiCpu', category: 'AI', isNew: true, blurb: 'Prompt design for AI features and workflows' },
+  { id: 19, tech: 'Rust', icon: 'SiRust', category: 'Backend', isNew: true, blurb: 'Systems programming, as a side practice' },
   { id: 15, tech: 'Go', icon: 'SiGo', category: 'Backend', color: '#00ADD8', isNew: true, blurb: 'Fast, concurrent services and APIs' },
   { id: 16, tech: '.NET Core', icon: 'SiDotnet', category: 'Backend', color: '#7B5CFF', isNew: true, blurb: 'Enterprise-grade C# backends' },
   { id: 0, tech: 'Next.js', icon: 'SiNextdotjs', category: 'Frontend' },
@@ -56,7 +58,7 @@ export const featuredProjects: Project[] = [
     _id: 'featured-mednexa',
     title: 'MedNexa',
     role: 'Lead Engineer',
-    status: 'Live · In development',
+    status: 'Live, in development',
     description:
       'Connects patients with verified doctors, nurses and pharmacists near them, matched by symptoms, in their own language.',
     highlights: [
@@ -74,7 +76,7 @@ export const featuredProjects: Project[] = [
     _id: 'featured-discova',
     title: 'Discova',
     role: 'Lead Engineer',
-    status: 'Live · In development',
+    status: 'Live, in development',
     description:
       'Discover what is around you by scanning it, and get rewarded for the ads you choose to view. Meet people near you, only when you both say yes.',
     highlights: [
@@ -92,7 +94,7 @@ export const featuredProjects: Project[] = [
     _id: 'featured-aeteron',
     title: 'Aeteron Robotics',
     role: 'Lead Engineer',
-    status: 'Live · In development',
+    status: 'Live, in development',
     description:
       'Personal robotics that learn who you are and keep your story with the people you love. A personal space where memories are saved only when you choose.',
     highlights: [
@@ -110,7 +112,7 @@ export const featuredProjects: Project[] = [
     _id: 'featured-licoleverage',
     title: 'Lico Leverage',
     role: 'Frontend & Mobile Developer',
-    status: 'Live · Mobile apps coming soon',
+    status: 'Live, mobile apps coming soon',
     description:
       'An investment platform where everyday Nigerians invest in stocks and fixed-income, trade on a marketplace and manage a secure wallet.',
     highlights: [
@@ -199,7 +201,7 @@ export interface Experience {
 export const experience: Experience[] = [
   {
     company: 'Tenece Professional Services',
-    role: 'Software Engineer · Frontend',
+    role: 'Software Engineer, Frontend',
     period: 'Mar 2021 – Present',
     current: true,
     links: [{ label: 'tenece.com', url: 'https://www.tenece.com' }],

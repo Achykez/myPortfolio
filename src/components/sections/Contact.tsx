@@ -2,12 +2,12 @@
 
 import React, { useState } from 'react';
 import styled from 'styled-components';
-import { motion } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { ButtonSpinner } from '../ButtonSpinner';
-import { Section, Eyebrow, SectionTitle, fadeInUp, revealProps } from './shared';
+import { socialLinks } from '../../data';
+import { Section, SectionHead, SectionTitle, iconMap, printedPrimary } from './shared';
 
 const schema = z.object({
   name: z.string().min(1, 'Name is required'),
@@ -44,57 +44,113 @@ export function Contact() {
   };
 
   return (
-    <Section id="contact" {...revealProps}>
-      <Eyebrow variants={fadeInUp}>Contact</Eyebrow>
-      <SectionTitle variants={fadeInUp}>Let&apos;s build something that ships.</SectionTitle>
-      <Form variants={fadeInUp} onSubmit={handleSubmit(onSubmit)} autoComplete="off" noValidate>
-        <Field>
-          <label htmlFor="name">Name</label>
-          <input id="name" type="text" placeholder="Your name" {...register('name')} />
-          {errors.name && <Err role="alert">{errors.name.message}</Err>}
-        </Field>
-        <Field>
-          <label htmlFor="email">Email</label>
-          <input id="email" type="email" placeholder="you@company.com" {...register('email')} />
-          {errors.email && <Err role="alert">{errors.email.message}</Err>}
-        </Field>
-        <Field>
-          <label htmlFor="message">Message</label>
-          <textarea id="message" rows={6} placeholder="Tell me about the role or project" {...register('message')} />
-          {errors.message && <Err role="alert">{errors.message.message}</Err>}
-        </Field>
-        <input type="text" {...register('honey')} style={{ display: 'none' }} tabIndex={-1} autoComplete="off" />
-        <Submit type="submit" disabled={isSubmitting} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-          {isSubmitting && <ButtonSpinner />}
-          {isSubmitting ? 'Sending…' : 'Send message'}
-        </Submit>
-        {status.type && <Status $type={status.type} role="status">{status.message}</Status>}
-      </Form>
+    <Band>
+    <Section id="contact">
+      <SectionHead><SectionTitle>Contact</SectionTitle></SectionHead>
+      <Big>Let&apos;s build something that ships.</Big>
+      <Layout>
+        <Aside>
+          <p>Open to new opportunities.</p>
+          <Socials>
+            {socialLinks.map((l) => (
+              <a key={l.name} href={l.url} target="_blank" rel="noopener noreferrer">
+                {iconMap[l.icon]}{l.name}
+              </a>
+            ))}
+          </Socials>
+        </Aside>
+        <Form onSubmit={handleSubmit(onSubmit)} autoComplete="off" noValidate>
+          <Field>
+            <label htmlFor="name">Name</label>
+            <input id="name" type="text" placeholder="Your name" {...register('name')} />
+            {errors.name && <Err role="alert">{errors.name.message}</Err>}
+          </Field>
+          <Field>
+            <label htmlFor="email">Email</label>
+            <input id="email" type="email" placeholder="you@company.com" {...register('email')} />
+            {errors.email && <Err role="alert">{errors.email.message}</Err>}
+          </Field>
+          <Field>
+            <label htmlFor="message">Message</label>
+            <textarea id="message" rows={6} placeholder="Tell me about the role or project" {...register('message')} />
+            {errors.message && <Err role="alert">{errors.message.message}</Err>}
+          </Field>
+          <input type="text" {...register('honey')} style={{ display: 'none' }} tabIndex={-1} autoComplete="off" />
+          <Submit type="submit" disabled={isSubmitting}>
+            {isSubmitting && <ButtonSpinner />}
+            {isSubmitting ? 'Sending…' : 'Send message'}
+          </Submit>
+          {status.type && <Status $type={status.type} role="status">{status.message}</Status>}
+        </Form>
+      </Layout>
     </Section>
+    </Band>
   );
 }
 
-const Form = styled(motion.form)`display: grid; gap: 1.25rem; max-width: 640px;`;
+/* The page's one ink band: the same tokens, re-pointed at the band colours. */
+const Band = styled.div`
+  --color-ink: var(--band-fg);
+  --color-paper: var(--band-bg);
+  --color-ink-2: color-mix(in oklab, var(--band-fg) 82%, transparent);
+  --color-muted: color-mix(in oklab, var(--band-fg) 66%, transparent);
+  --color-rule: color-mix(in oklab, var(--band-fg) 24%, transparent);
+  --color-mark: color-mix(in oklab, var(--band-fg) 72%, transparent);
+  --color-paper-hi: color-mix(in oklab, var(--band-fg) 7%, transparent);
+  --color-paper-2: color-mix(in oklab, var(--band-fg) 12%, transparent);
+  --color-focus: var(--color-accent);
+  margin-top: var(--section-gap-s);
+  padding-bottom: var(--section-gap-s);
+  border-radius: 48px 48px 0 0;
+  background: var(--band-bg);
+  color: var(--band-fg);
+  section { padding-top: var(--section-gap-s); }
+`;
+const Big = styled.p`
+  max-width: 16ch;
+  margin-bottom: var(--space-2xl);
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  line-height: 1;
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+`;
+const Layout = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  gap: var(--gap-columns);
+  align-items: start;
+  @media (max-width: ${({ theme }) => theme.breakpoints.tablet}) { grid-template-columns: minmax(0, 1fr); }
+`;
+const Aside = styled.div`
+  display: grid;
+  gap: var(--space-md);
+  align-content: start;
+`;
+const Socials = styled.div`
+  display: grid;
+  border-top: var(--rule-hair) solid var(--color-ink);
+  a { display: flex; align-items: center; gap: var(--space-sm); min-height: 48px; border-bottom: var(--rule-hair) solid var(--color-rule); font-weight: 500; text-decoration: none; }
+  a:hover { text-decoration: underline; text-decoration-color: var(--color-accent); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  svg { font-size: 1.25rem; }
+`;
+const Form = styled.form`display: grid; gap: var(--space-lg); max-width: 640px;`;
 const Field = styled.div`
-  display: grid; gap: 0.5rem;
-  label { font-size: 0.85rem; font-weight: 600; color: ${({ theme }) => theme.colors.textSecondary}; }
+  display: grid; gap: var(--space-xs);
+  label { font-size: var(--text-sm); font-weight: 500; color: var(--color-muted); }
   input, textarea {
-    font: inherit; padding: 0.9rem 1rem; border-radius: 12px; resize: vertical;
-    color: ${({ theme }) => theme.colors.text}; background: ${({ theme }) => theme.colors.card};
-    border: 1px solid ${({ theme }) => theme.colors.border}; backdrop-filter: blur(14px);
-    transition: border-color 0.2s;
+    font: inherit; min-height: 48px; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-control); resize: vertical;
+    color: var(--color-ink); background: var(--color-paper-hi);
+    border: var(--rule-hair) solid var(--color-muted);
+    transition: border-color var(--dur-short) var(--ease-out);
   }
-  input:focus, textarea:focus { outline: none; border-color: ${({ theme }) => theme.colors.accent}; }
+  input::placeholder, textarea::placeholder { color: var(--color-muted); }
+  input:focus-visible, textarea:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-color: var(--color-ink); }
 `;
-const Err = styled.span`font-size: 0.85rem; color: #f87171;`;
-const Submit = styled(motion.button)`
-  display: inline-flex; justify-content: center; align-items: center; gap: 0.6rem; justify-self: start;
-  padding: 0.95rem 1.8rem; border: 0; border-radius: 12px; font: inherit; font-weight: 600; cursor: pointer;
-  background: ${({ theme }) => theme.colors.button}; color: #06121f;
-  &:disabled { opacity: 0.6; cursor: not-allowed; }
-`;
+const Err = styled.span`font-size: var(--text-sm); color: var(--color-error);`;
+const Submit = styled.button`${printedPrimary} justify-self: start;`;
 const Status = styled.p<{ $type: 'success' | 'error' }>`
-  padding: 0.9rem 1rem; border-radius: 12px; font-size: 0.95rem;
-  color: ${({ $type }) => ($type === 'success' ? '#34d399' : '#f87171')};
-  border: 1px solid currentColor;
+  padding: var(--space-sm) var(--space-md); border-radius: var(--radius-control); font-size: var(--text-sm);
+  color: ${({ $type }) => ($type === 'success' ? 'var(--color-success)' : 'var(--color-error)')};
+  border: var(--rule-hair) solid currentColor;
 `;

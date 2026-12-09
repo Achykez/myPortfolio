@@ -1,219 +1,222 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import styled from 'styled-components';
-import { motion, useReducedMotion, useMotionValue, useSpring, useTransform } from 'framer-motion';
-import { FiArrowDown } from 'react-icons/fi';
-import { socialLinks } from '../../data';
-import { fadeInUp, stagger, iconMap, Magnetic } from './shared';
+import React, { useEffect, useRef, useState } from 'react';
+import styled, { keyframes } from 'styled-components';
+import { printed, printedPrimary, Magnetic, cropMarks } from './shared';
 
-const roles = [
-  'Software Engineer at Tenece Professional Services',
-  'Lead Engineer at VeelNeel TechCodes',
-  'Fullstack: Next.js · Go · .NET Core',
-  'Shipping live products to production',
-];
+/** Real metrics of the face the name is set in, in units of 1000, measured in the browser. */
+type Glyph = { ch: string; left: number; width: number; adv: number };
+type Metrics = { asc: number; cap: number; x: number; desc: number; base: number; size: number; glyphs: Glyph[] };
 
-function Rotator() {
-  const reduce = useReducedMotion();
-  const [i, setI] = useState(0);
-  const [text, setText] = useState(reduce ? roles[0] : '');
-  const [deleting, setDeleting] = useState(false);
-
-  useEffect(() => {
-    if (reduce) return;
-    const full = roles[i];
-    const t = setTimeout(
-      () => {
-        if (!deleting) {
-          setText(full.slice(0, text.length + 1));
-          if (text.length + 1 === full.length) setTimeout(() => setDeleting(true), 1400);
-        } else {
-          setText(full.slice(0, text.length - 1));
-          if (text.length - 1 === 0) { setDeleting(false); setI((i + 1) % roles.length); }
-        }
-      },
-      deleting ? 28 : 55,
-    );
-    return () => clearTimeout(t);
-  }, [text, deleting, i, reduce]);
-
-  return <Role aria-label={roles[i]}>{text}<Caret aria-hidden /></Role>;
+function measure(h1: HTMLElement, probe: HTMLElement, wrap: HTMLElement): Metrics | null {
+  const cs = getComputedStyle(h1);
+  const ctx = document.createElement('canvas').getContext('2d');
+  if (!ctx) return null;
+  const size = parseFloat(cs.fontSize);
+  ctx.font = `1000px ${cs.fontFamily}`;
+  const top = (ch: string) => Math.round(ctx.measureText(ch).actualBoundingBoxAscent);
+  const bottom = (ch: string) => Math.round(ctx.measureText(ch).actualBoundingBoxDescent);
+  const wr = wrap.getBoundingClientRect();
+  const base = probe.getBoundingClientRect().bottom - wr.top;
+  // One rect per letter from the live text, so kerning is preserved; advance is measured at 1000px.
+  const node = h1.firstChild as Text;
+  const glyphs: Glyph[] = [];
+  const range = document.createRange();
+  [...(node.textContent || '')].forEach((ch, i) => {
+    if (ch === ' ') return;
+    range.setStart(node, i);
+    range.setEnd(node, i + 1);
+    const r = range.getBoundingClientRect();
+    glyphs.push({ ch, left: r.left - wr.left, width: r.width, adv: Math.round(ctx.measureText(ch).width) });
+  });
+  return { asc: top('d'), cap: top('H'), x: top('x'), desc: bottom('g'), base, size, glyphs };
 }
 
-const shots = [
-  { src: '/projects/licoleverage.jpg', name: 'Lico Leverage', x: 0, y: 0, r: -9, z: 1 },
-  { src: '/projects/aeteron.jpg', name: 'Aeteron Robotics', x: 40, y: 54, r: 5, z: 2 },
-  { src: '/projects/discova.jpg', name: 'Discova', x: -14, y: 118, r: -4, z: 3 },
-  { src: '/projects/mednexa.jpg', name: 'MedNexa', x: 52, y: 176, r: 7, z: 4 },
-];
+function Mark() {
+  const wrap = useRef<HTMLDivElement>(null);
+  const h1 = useRef<HTMLHeadingElement>(null);
+  const probe = useRef<HTMLSpanElement>(null);
+  const [m, setM] = useState<Metrics | null>(null);
+  const [hot, setHot] = useState<number | null>(null);
 
-function HeroStack() {
-  const reduce = useReducedMotion();
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  const sx = useSpring(mx, { stiffness: 60, damping: 18 });
-  const sy = useSpring(my, { stiffness: 60, damping: 18 });
   useEffect(() => {
-    if (reduce) return;
-    const move = (e: MouseEvent) => {
-      mx.set(e.clientX / window.innerWidth - 0.5);
-      my.set(e.clientY / window.innerHeight - 0.5);
+    let live = true;
+    const run = () => {
+      if (!live || !wrap.current || !h1.current || !probe.current) return;
+      setM(measure(h1.current, probe.current, wrap.current));
     };
-    window.addEventListener('mousemove', move);
-    return () => window.removeEventListener('mousemove', move);
-  }, [mx, my, reduce]);
+    document.fonts.ready.then(run);
+    window.addEventListener('resize', run);
+    return () => { live = false; window.removeEventListener('resize', run); };
+  }, []);
+
+  const guides = m && [
+    { label: 'Ascender', v: m.asc, y: m.base - (m.asc * m.size) / 1000 },
+    { label: 'Cap height', v: m.cap, y: m.base - (m.cap * m.size) / 1000 },
+    { label: 'x-height', v: m.x, y: m.base - (m.x * m.size) / 1000 },
+    { label: 'Baseline', v: 0, y: m.base },
+    { label: 'Descender', v: -m.desc, y: m.base + (m.desc * m.size) / 1000 },
+  ];
 
   return (
-    <Stack aria-hidden>
-      {shots.map((s, i) => (
-        <StackItem key={s.name} s={s} i={i} sx={sx} sy={sy} />
-      ))}
-    </Stack>
-  );
-}
-
-function StackItem({ s, i, sx, sy }: { s: (typeof shots)[number]; i: number; sx: ReturnType<typeof useSpring>; sy: ReturnType<typeof useSpring> }) {
-  const depth = 14 + i * 12;
-  const x = useTransform(sx, (v) => v * depth);
-  const y = useTransform(sy, (v) => v * depth);
-  return (
-    <Frame
-      style={{ x, y, zIndex: s.z, top: s.y, left: s.x }}
-      initial={{ opacity: 0, scale: 0.85, rotate: s.r - 6 }}
-      animate={{ opacity: 1, scale: 1, rotate: s.r }}
-      transition={{ delay: 0.5 + i * 0.15, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}>
-      <FrameBar><i /><i /><i /><b>{s.name}</b></FrameBar>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={s.src} alt="" />
-    </Frame>
+    <MarkWrap
+      ref={wrap}
+      onPointerMove={(e) => {
+        if (!m || !wrap.current) return;
+        const x = e.clientX - wrap.current.getBoundingClientRect().left;
+        const i = m.glyphs.findIndex((g) => x >= g.left && x <= g.left + g.width);
+        setHot(i < 0 ? null : i);
+      }}
+      onPointerLeave={() => setHot(null)}>
+      <Name ref={h1}>
+        Achike Chude<span ref={probe} aria-hidden style={{ display: 'inline-block', width: 0, height: 0 }} />
+      </Name>
+      {m && hot !== null && m.glyphs[hot] && (
+        <Measure
+          aria-hidden
+          style={{
+            left: m.glyphs[hot].left,
+            width: m.glyphs[hot].width,
+            top: m.base - (m.asc * m.size) / 1000,
+            height: ((m.asc + m.desc) * m.size) / 1000,
+          }}>
+          <b>{m.glyphs[hot].ch}, advance {m.glyphs[hot].adv}</b>
+        </Measure>
+      )}
+      {guides && (
+        <Guides aria-hidden>
+          {guides.map((g, i) => (
+            <Guide key={g.label} style={{ top: g.y, animationDelay: `${i * 90}ms` }}>
+              <i />
+              <small>{g.label} {g.v}</small>
+            </Guide>
+          ))}
+        </Guides>
+      )}
+    </MarkWrap>
   );
 }
 
 export function Hero() {
   return (
-    <Wrap id="home" initial="hidden" animate="visible" variants={stagger}>
-      <Intro variants={fadeInUp}>
-        <Avatar>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/achike.jpg" alt="Achike Chude" />
-        </Avatar>
-        <Status><Dot /> Open to new opportunities</Status>
-      </Intro>
-      <Name variants={fadeInUp}>Achike Chude</Name>
-      <motion.div variants={fadeInUp}><Rotator /></motion.div>
-      <Lede variants={fadeInUp}>
-        I build and ship production software end to end, from React and Next.js interfaces to Go
-        and .NET Core services. Software engineer with 5+ years of experience: frontend at Tenece Professional Services, leading engineering at VeelNeel TechCodes, and 4 production mobile apps shipped at HOLON Labs.
-      </Lede>
-      <Actions variants={fadeInUp}>
-        <Magnetic><Primary href="#projects">See live work</Primary></Magnetic>
-        <Magnetic><Ghost href="#contact">Hire me</Ghost></Magnetic>
-        <Socials>
-          {socialLinks.map((l) => (
-            <a key={l.name} href={l.url} target="_blank" rel="noopener noreferrer" aria-label={l.name}>
-              {iconMap[l.icon]}
-            </a>
-          ))}
-        </Socials>
-      </Actions>
-      <HeroStack />
-      <Scroll href="#skills" aria-label="Scroll to stack" animate={{ y: [0, 8, 0] }} transition={{ repeat: Infinity, duration: 2 }}>
-        <FiArrowDown />
-      </Scroll>
+    <Wrap id="home" className="proof">
+      <Inner>
+        <Caption>Wordmark, set in Hedvig Letters Serif, measured in units of 1000. Point at a letter to measure it.</Caption>
+        <Mark />
+        <Foot>
+          <p className="lead">Lead engineer shipping production web and mobile software.</p>
+          <Actions>
+            <Magnetic><Primary href="#projects">See selected work</Primary></Magnetic>
+            <Magnetic><Ghost href="#contact">Hire me</Ghost></Magnetic>
+          </Actions>
+        </Foot>
+      </Inner>
     </Wrap>
   );
 }
 
-const Wrap = styled(motion.section)`
-  min-height: 100svh;
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 8rem 2rem 5rem;
-  display: flex; flex-direction: column; justify-content: center; gap: 1.5rem;
+const draw = keyframes`from { transform: scaleX(0); } to { transform: scaleX(1); }`;
+
+const Wrap = styled.section`
   position: relative;
-  @media (min-width: 1025px) { padding-right: 40%; }
-  @media (max-width: ${({ theme }) => theme.breakpoints.mobile}) { padding: 7rem 1.25rem 4rem; }
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  scroll-margin-top: 0;
 `;
-const Stack = styled.div`
-  position: absolute; right: 1.5rem; top: 50%; width: min(34vw, 460px); height: 520px; transform: translateY(-46%);
+const Inner = styled.div`
+  max-width: var(--container);
+  margin-inline: auto;
+  padding: var(--space-lg) var(--gutter) var(--space-2xl);
+  display: grid;
+  gap: var(--space-xl);
+`;
+const Caption = styled.p`
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-muted);
+  border-bottom: var(--rule-hair) solid var(--color-ink);
+  padding-bottom: var(--space-xs);
+`;
+const MarkWrap = styled.div`
+  position: relative;
+  cursor: crosshair;
+  padding-block: var(--space-lg);
+`;
+const rise = keyframes`from { opacity: 0; transform: translateY(0.12em); } to { opacity: 1; transform: none; }`;
+const Name = styled.h1`
+  animation: ${rise} var(--dur-long) var(--ease-out) both;
+  max-width: none;
+  font-size: clamp(3rem, 11.4vw, 10.5rem);
+  line-height: 1.12;
+  white-space: nowrap;
+  letter-spacing: var(--tracking-display);
+`;
+const Measure = styled.div`
+  ${cropMarks}
+  --o: 6px;
+  position: absolute;
   pointer-events: none;
-  @media (max-width: ${({ theme }) => theme.breakpoints.tablet}) { display: none; }
+  border-radius: var(--radius-control);
+  background: color-mix(in oklab, var(--color-accent) 14%, transparent);
+  border-inline: var(--rule-hair) solid var(--color-accent);
+  b {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 6px);
+    white-space: nowrap;
+    padding: 2px var(--space-xs);
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
 `;
-const Frame = styled(motion.div)`
-  position: absolute; width: 78%; border-radius: 12px; overflow: hidden;
-  background: #0b0f14; border: 1px solid ${({ theme }) => theme.colors.border};
-  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.7);
-  img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+const Guides = styled.div`
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 `;
-const FrameBar = styled.div`
-  display: flex; align-items: center; gap: 5px; padding: 0.45rem 0.7rem; background: #151b22;
-  i { width: 8px; height: 8px; border-radius: 50%; background: #3a4350; }
-  b { margin-left: 0.5rem; font-size: 0.65rem; font-weight: 600; color: #8b97a7; }
+const Guide = styled.div`
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  i {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: var(--rule-hair);
+    background: var(--color-accent);
+    transform-origin: left;
+    animation: ${draw} var(--dur-long) var(--ease-out) both;
+    animation-delay: inherit;
+  }
+  small {
+    position: absolute;
+    right: 0;
+    bottom: 3px;
+    padding-inline: var(--space-xs);
+    background: var(--color-paper);
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 40rem) { small { display: none; } }
 `;
-const Intro = styled(motion.div)`display: flex; align-items: center; gap: 0.9rem;`;
-const Avatar = styled.span`
-  width: 56px; height: 56px; border-radius: 50%; overflow: hidden; flex: none;
-  border: 2px solid ${({ theme }) => theme.colors.accent};
-  box-shadow: 0 0 0 4px ${({ theme }) => theme.colors.bg}, 0 10px 30px -10px ${({ theme }) => theme.colors.accent};
-  img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }
+const Foot = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: var(--gap-columns);
+  align-items: end;
+  @media (max-width: 60rem) { grid-template-columns: minmax(0, 1fr); }
 `;
-const Status = styled.span`
-  display: inline-flex; align-items: center; gap: 0.6rem;
-  padding: 0.4rem 0.9rem; border-radius: 999px; font-size: 0.85rem;
-  color: ${({ theme }) => theme.colors.textSecondary};
-  background: ${({ theme }) => theme.colors.card};
-  border: 1px solid ${({ theme }) => theme.colors.border};
-  backdrop-filter: blur(14px);
+const Actions = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  justify-content: flex-end;
+  @media (max-width: 60rem) { justify-content: flex-start; }
 `;
-const Dot = styled.span`
-  width: 8px; height: 8px; border-radius: 50%; background: #34d399;
-  box-shadow: 0 0 0 0 #34d39980; animation: ping 2s infinite;
-  @keyframes ping { 70% { box-shadow: 0 0 0 9px #34d39900; } 100% { box-shadow: 0 0 0 0 #34d39900; } }
-  @media (prefers-reduced-motion: reduce) { animation: none; }
-`;
-const Name = styled(motion.h1)`
-  font-size: clamp(3rem, 8vw, 6.2rem); line-height: 0.95; letter-spacing: -0.045em;
-  color: ${({ theme }) => theme.colors.text};
-`;
-const Role = styled.p`
-  font-size: clamp(1.1rem, 2.6vw, 1.6rem); color: ${({ theme }) => theme.colors.accent};
-  min-height: 1.6em; font-weight: 500;
-`;
-const Caret = styled.span`
-  display: inline-block; width: 2px; height: 1.1em; margin-left: 3px; vertical-align: -0.15em;
-  background: currentColor; animation: blink 1s steps(1) infinite;
-  @keyframes blink { 50% { opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { animation: none; }
-`;
-const Lede = styled(motion.p)`
-  max-width: 52ch; font-size: 1.1rem; line-height: 1.7; color: ${({ theme }) => theme.colors.textSecondary};
-`;
-const Actions = styled(motion.div)`display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 0.5rem;`;
-const btn = `
-  display: inline-block; padding: 0.9rem 1.6rem; border-radius: 12px; font-weight: 600;
-  text-decoration: none; transition: background 0.2s, border-color 0.2s;
-`;
-const Primary = styled.a`
-  ${btn}
-  background: ${({ theme }) => theme.colors.button}; color: #06121f;
-  &:hover { background: ${({ theme }) => theme.colors.buttonHover}; }
-`;
-const Ghost = styled.a`
-  ${btn}
-  color: ${({ theme }) => theme.colors.text}; border: 1px solid ${({ theme }) => theme.colors.border};
-  background: ${({ theme }) => theme.colors.card}; backdrop-filter: blur(14px);
-  &:hover { border-color: ${({ theme }) => theme.colors.accent}; }
-`;
-const Socials = styled.div`
-  display: flex; gap: 0.5rem; margin-left: 0.5rem;
-  a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; font-size: 1.3rem;
-      color: ${({ theme }) => theme.colors.text}; border: 1px solid ${({ theme }) => theme.colors.border};
-      transition: transform 0.2s, border-color 0.2s; }
-  a:hover { transform: translateY(-3px); border-color: ${({ theme }) => theme.colors.accent}; }
-`;
-const Scroll = styled(motion.a)`
-  position: absolute; bottom: 2rem; left: 2rem; font-size: 1.4rem;
-  color: ${({ theme }) => theme.colors.textSecondary};
-  @media (max-width: ${({ theme }) => theme.breakpoints.mobile}) { display: none; }
-`;
+const Primary = styled.a`${printedPrimary}`;
+const Ghost = styled.a`${printed}`;

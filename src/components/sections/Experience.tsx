@@ -1,42 +1,29 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React from 'react';
 import styled from 'styled-components';
-import { motion, useScroll, useSpring } from 'framer-motion';
-import { FiArrowUpRight } from 'react-icons/fi';
 import { experience } from '../../data';
-import { Section, Eyebrow, SectionTitle, fadeInUp, revealProps } from './shared';
+import { Section, SectionHead, SectionTitle, Label, InlineLink } from './shared';
 
 export function Experience() {
-  const ref = useRef<HTMLOListElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 80%', 'end 60%'] });
-  const scaleY = useSpring(scrollYProgress, { stiffness: 90, damping: 24 });
-
   return (
-    <Section id="experience" {...revealProps}>
-      <Eyebrow variants={fadeInUp}>Experience</Eyebrow>
-      <SectionTitle variants={fadeInUp}>Where I&apos;ve built.</SectionTitle>
-      <List ref={ref}>
-        <Rail aria-hidden><Fill style={{ scaleY }} /></Rail>
+    <Section id="experience">
+      <SectionHead><SectionTitle>Experience</SectionTitle></SectionHead>
+      <List>
         {experience.map((e) => (
-          <Item key={`${e.company}-${e.role}`} variants={fadeInUp}>
-            <Node $current={!!e.current} aria-hidden />
-            <Head>
-              <h3>{e.role}</h3>
-              {e.current && <Badge>Current</Badge>}
-              {e.role.startsWith('Former') && <Badge $muted>Former</Badge>}
-            </Head>
-            <Company>
+          <Item key={`${e.company}-${e.role}`}>
+            <When>
               <strong>{e.company}</strong>
-              {e.period && <time>{e.period}</time>}
+              {e.period ? <Label>{e.period}</Label> : e.current && <Label>Current</Label>}
               {e.links?.map((l) => (
-                <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer">
-                  {l.label} <FiArrowUpRight aria-hidden />
-                </a>
+                <InlineLink key={l.url} href={l.url} target="_blank" rel="noopener noreferrer">{l.label}</InlineLink>
               ))}
-            </Company>
-            <Bullets>{e.bullets.map((b) => <li key={b}>{b}</li>)}</Bullets>
-            {e.tags && <Tags>{e.tags.map((t) => <li key={t}>{t}</li>)}</Tags>}
+            </When>
+            <What>
+              <h3>{e.role}</h3>
+              <ul>{e.bullets.map((b) => <li key={b}>{b}</li>)}</ul>
+              {e.tags && <Label>{e.tags.join(', ')}</Label>}
+            </What>
           </Item>
         ))}
       </List>
@@ -44,44 +31,21 @@ export function Experience() {
   );
 }
 
-const List = styled(motion.ol)`position: relative; list-style: none; display: grid; gap: 2.75rem; padding-left: 2.5rem; max-width: 820px;`;
-const Rail = styled.span`
-  position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px; background: ${({ theme }) => theme.colors.border};
+const List = styled.ol`list-style: none; padding: 0; margin: 0; border-top: var(--rule-hair) solid var(--color-rule);`;
+const Item = styled.li`
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: var(--gap-columns);
+  padding-block: var(--space-xl);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  @media (max-width: ${({ theme }) => theme.breakpoints.tablet}) { grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
 `;
-const Fill = styled(motion.span)`
-  position: absolute; inset: 0; transform-origin: top; background: ${({ theme }) => theme.colors.accent};
-`;
-const Item = styled(motion.li)`position: relative; display: grid; gap: 0.5rem;`;
-const Node = styled.span<{ $current: boolean }>`
-  position: absolute; left: -2.5rem; top: 0.45rem; width: 16px; height: 16px; border-radius: 50%;
-  background: ${({ theme, $current }) => ($current ? theme.colors.accent : theme.colors.bg)};
-  border: 2px solid ${({ theme }) => theme.colors.accent};
-  box-shadow: ${({ theme, $current }) => ($current ? `0 0 0 5px ${theme.colors.accent}33` : 'none')};
-`;
-const Head = styled.div`
-  display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem;
-  h3 { font-size: 1.3rem; letter-spacing: -0.02em; color: ${({ theme }) => theme.colors.text}; }
-`;
-const Badge = styled.span<{ $muted?: boolean }>`
-  font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.2rem 0.55rem; border-radius: 6px;
-  background: ${({ theme, $muted }) => ($muted ? 'transparent' : theme.colors.accent)};
-  color: ${({ theme, $muted }) => ($muted ? theme.colors.textSecondary : '#06121f')};
-  border: 1px solid ${({ theme, $muted }) => ($muted ? theme.colors.border : theme.colors.accent)};
-`;
-const Company = styled.div`
-  display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; font-size: 0.95rem;
-  strong { color: ${({ theme }) => theme.colors.text}; }
-  time { color: ${({ theme }) => theme.colors.textSecondary}; }
-  a { display: inline-flex; align-items: center; gap: 0.25rem; color: ${({ theme }) => theme.colors.accent}; text-decoration: none; font-weight: 600; }
-  a:hover { text-decoration: underline; }
-`;
-const Bullets = styled.ul`
-  display: grid; gap: 0.5rem; list-style: none; margin-top: 0.25rem;
-  li { position: relative; padding-left: 1.1rem; line-height: 1.65; color: ${({ theme }) => theme.colors.textSecondary}; }
-  li::before { content: ''; position: absolute; left: 0; top: 0.7em; width: 5px; height: 5px; border-radius: 50%; background: ${({ theme }) => theme.colors.accent}; }
-`;
-const Tags = styled.ul`
-  display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; margin-top: 0.4rem;
-  li { font-size: 0.75rem; padding: 0.25rem 0.65rem; border-radius: 999px;
-       color: ${({ theme }) => theme.colors.textSecondary}; border: 1px solid ${({ theme }) => theme.colors.border}; }
+const When = styled.div`display: grid; gap: var(--space-2xs); align-content: start; font-size: var(--text-sm); strong { font-weight: 500; font-size: var(--text-md); }`;
+const What = styled.div`
+  display: grid;
+  gap: var(--space-sm);
+  align-content: start;
+  h3 { font-size: var(--text-title); }
+  ul { display: grid; gap: var(--space-xs); list-style: none; padding: 0; margin: 0; }
+  li { color: var(--color-ink-2); max-width: 65ch; }
 `;

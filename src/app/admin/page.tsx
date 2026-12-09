@@ -554,7 +554,7 @@ const Label = styled.label`
 
 const ErrorMessage = styled.span`
   font-size: 0.85rem;
-  color: #ff4444;
+  color: var(--color-error);
   margin-top: 0.25rem;
 `;
 
@@ -571,7 +571,7 @@ const Input = styled.input`
   &:focus {
     outline: none;
     border-color: ${({ theme }) => theme.colors.accent};
-    box-shadow: 0 0 0 3px ${({ theme }) => `${theme.colors.accent}20`};
+    box-shadow: 0 0 0 3px ${({ theme }) => `color-mix(in oklab, ${theme.colors.accent} 20%, transparent)`};
   }
 
   &::placeholder {
@@ -593,7 +593,7 @@ const Textarea = styled.textarea`
   &:focus {
     outline: none;
     border-color: ${({ theme }) => theme.colors.accent};
-    box-shadow: 0 0 0 3px ${({ theme }) => `${theme.colors.accent}20`};
+    box-shadow: 0 0 0 3px ${({ theme }) => `color-mix(in oklab, ${theme.colors.accent} 20%, transparent)`};
   }
 
   &::placeholder {
@@ -612,7 +612,7 @@ const SubmitButton = styled(motion.button)`
   border-radius: 8px;
   border: none;
   background: ${({ theme }) => theme.colors.button};
-  color: #ffffff;
+  color: var(--color-paper);
   font-size: 1rem;
   font-weight: ${({ theme }) => theme.fonts.weight.medium};
   font-family: inherit;
@@ -657,13 +657,13 @@ const StatusMessage = styled.div<{ $type: 'success' | 'error' }>`
   font-size: 0.95rem;
   background: ${({ theme, $type }) =>
     $type === 'success'
-      ? `${theme.colors.accent}20`
-      : 'rgba(255, 0, 0, 0.1)'};
+      ? `color-mix(in oklab, ${theme.colors.accent} 20%, transparent)`
+      : 'color-mix(in oklab, var(--color-error) 10%, transparent)'};
   color: ${({ theme, $type }) =>
-    $type === 'success' ? theme.colors.accent : '#ff4444'};
+    $type === 'success' ? theme.colors.accent : 'var(--color-error)'};
   border: 1px solid
     ${({ theme, $type }) =>
-      $type === 'success' ? theme.colors.accent : '#ff4444'};
+      $type === 'success' ? theme.colors.accent : 'var(--color-error)'};
 `;
 
 const TableSection = styled.section`
@@ -802,7 +802,7 @@ const EditButton = styled(motion.button)`
 const DeleteButton = styled(motion.button)`
   background: none;
   border: none;
-  color: #ff4444;
+  color: var(--color-error);
   font-size: 1.25rem;
   cursor: pointer;
   padding: 0.25rem;
@@ -812,7 +812,7 @@ const DeleteButton = styled(motion.button)`
   transition: color 0.3s ease;
 
   &:hover:not(:disabled) {
-    color: #cc0000;
+    color: var(--color-error);
   }
 
   &:disabled {
@@ -837,8 +837,8 @@ const ConfirmButton = styled.button<{ $danger?: boolean }>`
   padding: 0.25rem 0.5rem;
   border-radius: 4px;
   border: none;
-  background: ${({ $danger }) => ($danger ? '#ff4444' : 'transparent')};
-  color: ${({ $danger }) => ($danger ? '#ffffff' : 'inherit')};
+  background: ${({ $danger }) => ($danger ? 'var(--color-error)' : 'transparent')};
+  color: ${({ $danger }) => ($danger ? 'var(--color-paper)' : 'inherit')};
   font-size: 0.75rem;
   cursor: pointer;
   transition: background 0.3s ease;
@@ -848,7 +848,7 @@ const ConfirmButton = styled.button<{ $danger?: boolean }>`
   gap: 0.25rem;
 
   &:hover:not(:disabled) {
-    background: ${({ $danger }) => ($danger ? '#cc0000' : 'transparent')};
+    background: ${({ $danger }) => ($danger ? 'var(--color-error)' : 'transparent')};
   }
 
   &:disabled {
@@ -879,7 +879,7 @@ const AppTypeLabel = styled.label<{ $checked?: boolean }>`
   padding: 0.875rem 1rem;
   border-radius: 8px;
   border: 2px solid ${({ theme, $checked }) => ($checked ? theme.colors.accent : theme.colors.border)};
-  background: ${({ theme, $checked }) => ($checked ? `${theme.colors.accent}15` : theme.colors.bg)};
+  background: ${({ theme, $checked }) => ($checked ? `color-mix(in oklab, ${theme.colors.accent} 15%, transparent)` : theme.colors.bg)};
   color: ${({ theme, $checked }) => ($checked ? theme.colors.accent : theme.colors.textSecondary)};
   font-size: 0.95rem;
   font-weight: ${({ theme }) => theme.fonts.weight.medium};
@@ -892,7 +892,7 @@ const AppTypeLabel = styled.label<{ $checked?: boolean }>`
 
   &:hover {
     border-color: ${({ theme }) => theme.colors.accent};
-    background: ${({ theme, $checked }) => ($checked ? `${theme.colors.accent}15` : theme.colors.bgSecondary)};
+    background: ${({ theme, $checked }) => ($checked ? `color-mix(in oklab, ${theme.colors.accent} 15%, transparent)` : theme.colors.bgSecondary)};
   }
 `;
 
