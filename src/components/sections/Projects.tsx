@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef } from 'react';
-import styled from 'styled-components';
+import styled, { keyframes } from 'styled-components';
 import { FiPlus } from 'react-icons/fi';
 import { SiAppstore, SiGoogleplay } from 'react-icons/si';
 import { Project } from '../../types/project';
@@ -187,6 +187,16 @@ const Case = styled.details`
   summary:hover h3, summary:focus-visible h3 { transform: translateX(var(--space-md)); }
   transition: opacity var(--dur-short) var(--ease-out);
   &[open] summary .plus { transform: rotate(45deg); }
+  /* Closing: the content fades out before it collapses (browsers that support ::details-content). */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports selector(::details-content) {
+      &::details-content {
+        opacity: 0;
+        transition: opacity var(--dur-short) var(--ease-out), content-visibility var(--dur-short) allow-discrete;
+      }
+      &[open]::details-content { opacity: 1; }
+    }
+  }
   @media (max-width: ${({ theme }) => theme.breakpoints.tablet}) {
     summary { grid-template-columns: 2.5rem minmax(0, 1fr) auto; gap: var(--space-2xs) var(--space-md); }
     summary h3 { grid-column: 2; }
@@ -194,7 +204,18 @@ const Case = styled.details`
     summary .plus { grid-column: 3; grid-row: 1; }
   }
 `;
+const panelIn = keyframes`from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; }`;
+const figureIn = keyframes`from { opacity: 0; transform: translateY(40px) scale(0.97); clip-path: inset(0 0 100% 0 round var(--radius-card)); } to { opacity: 1; transform: none; clip-path: inset(0 0 0 0 round var(--radius-card)); }`;
 const Panel = styled.div`
+  /* Opening a row: the text steps in line by line, then the preview rises and unrolls from the top.
+     Only transform, opacity and a clip, so nothing reflows while it plays. */
+  @media (prefers-reduced-motion: no-preference) {
+    details[open] > & > div > * { animation: ${panelIn} var(--dur-long) var(--ease-out) both; }
+    details[open] > & > div > :nth-child(2) { animation-delay: 70ms; }
+    details[open] > & > div > :nth-child(3) { animation-delay: 140ms; }
+    details[open] > & > div > :nth-child(4) { animation-delay: 210ms; }
+    details[open] > & > figure { animation: ${figureIn} 700ms var(--ease-out) 120ms both; }
+  }
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   gap: var(--gap-columns);
