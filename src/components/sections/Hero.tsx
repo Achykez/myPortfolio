@@ -3,7 +3,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import styled, { keyframes } from 'styled-components';
 import { printed, printedPrimary, Magnetic, cropMarks } from './shared';
-import { pencil } from '../../lib/sound';
 
 /** Real metrics of the face the name is set in, in units of 1000, measured in the browser. */
 type Glyph = { ch: string; left: number; width: number; adv: number };
@@ -49,7 +48,7 @@ function Mark() {
     document.fonts.ready.then(run);
     window.addEventListener('resize', run);
 
-    // Each time the name scrolls back into view it is written again, with a pencil on paper.
+    // Each time the name scrolls back into view it is written again.
     const el = h1.current;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let armed = false; // false until it has first left the screen, so the load animation is not doubled
@@ -62,13 +61,11 @@ function Mark() {
           el.style.animation = 'none';
           void el.offsetWidth; // restart the CSS animation
           el.style.animation = '';
-          pencil();
         }
       },
       { threshold: [0, 0.15, 0.6] },
     );
     if (el) io.observe(el);
-    if (!reduce) pencil(); // first load: plays only if audio is already unlocked
     return () => { live = false; io.disconnect(); window.removeEventListener('resize', run); };
   }, []);
 

@@ -14,7 +14,7 @@ export const subscribeSound = (f: () => void) => { subs.add(f); return () => { s
 export const getSoundEnabled = () => enabled;
 export function setSoundEnabled(on: boolean) {
   enabled = on;
-  if (!on) heartbeatTo(0);
+  if (!on) scrollStreamTo(0);
   localStorage.setItem(KEY, on ? 'on' : 'off');
   notify();
 }
@@ -69,6 +69,10 @@ export function bloop() {
   out.connect(wetBus(ctx));
 }
 
+/** Button clicks: public/sounds/click.mp3, a crisp mouse click. Until it has loaded, a short synthesised pop stands in. */
+let clickBuf: AudioBuffer | null = null;
+let clickLoading = false;
+
 export function pop(kind: 'pop' | 'up' = 'pop') {
   if (!enabled || typeof window === 'undefined') return;
   const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -77,6 +81,17 @@ export function pop(kind: 'pop' | 'up' = 'pop') {
   if (ctx.state === 'suspended') void ctx.resume();
   void loadBeat(ctx);
   const t = ctx.currentTime;
+  if (clickBuf) {
+    const src = ctx.createBufferSource();
+    const g = ctx.createGain();
+    src.buffer = clickBuf;
+    src.playbackRate.value = (kind === 'up' ? 1.06 : 1) * (1 + (Math.random() - 0.5) * 0.04); // tiny variation, so repeats are not identical
+    g.gain.value = 0.9;
+    src.connect(g).connect(ctx.destination);
+    src.start(t);
+    src.stop(t + 0.6);
+    return;
+  }
   const jitter = 1 + (Math.random() - 0.5) * 0.12;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
@@ -103,8 +118,8 @@ export function unlockAudio() {
   void loadBeat(ctx);
 }
 
-/** The heartbeat under the scroll: public/sounds/heartbeat.mp3 plays from its start when scrolling begins,
- *  louder and a touch quicker the faster you scroll, and fades out when you stop.
+/** The stream under the scroll: public/sounds/stream.mp3 (water trickling over rock) loops while you scroll,
+ *  louder the faster you scroll, and fades out when you stop.
  *  level runs 0 to 1; 0 fades it and releases the source. */
 let beat: AudioBuffer | null = null;
 let beatLoading = false;
@@ -112,10 +127,20 @@ let beatNode: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
 let releaseTimer: ReturnType<typeof setTimeout> | undefined;
 
 async function loadBeat(c: AudioContext) {
+  if (!clickBuf && !clickLoading) {
+    clickLoading = true;
+    try {
+      const res = await fetch('/sounds/click.mp3');
+      clickBuf = await c.decodeAudioData(await res.arrayBuffer());
+    } catch {
+      // Falls back to the synthesised pop.
+    }
+    clickLoading = false;
+  }
   if (beat || beatLoading) return;
   beatLoading = true;
   try {
-    const res = await fetch('/sounds/heartbeat.mp3');
+    const res = await fetch('/sounds/stream.mp3');
     beat = await c.decodeAudioData(await res.arrayBuffer());
   } catch {
     // No file or no decoder: the page simply stays quiet while scrolling.
@@ -128,6 +153,7 @@ function startBeat(c: AudioContext) {
   const src = c.createBufferSource();
   const gain = c.createGain();
   src.buffer = beat;
+  src.loop = true; // a 4s clip, kept running for as long as you scroll
   gain.gain.value = 0;
   src.connect(gain).connect(c.destination);
   src.onended = () => { if (beatNode?.src === src) beatNode = null; };
@@ -142,7 +168,7 @@ function stopBeat() {
   try { src.stop(); } catch { /* already ended */ }
 }
 
-export function heartbeatTo(level: number) {
+export function scrollStreamTo(level: number) {
   if (!ctx) return;
   const lv = enabled ? Math.max(0, Math.min(1, level)) : 0;
   if (ctx.state !== 'running') {
@@ -153,47 +179,7 @@ export function heartbeatTo(level: number) {
   if (!beatNode) return;
   const t = ctx.currentTime;
   beatNode.gain.gain.setTargetAtTime(lv * 0.85, t, 0.12);
-  beatNode.src.playbackRate.setTargetAtTime(0.9 + lv * 0.3, t, 0.25);
+  beatNode.src.playbackRate.setTargetAtTime(0.96 + lv * 0.1, t, 0.25); // barely any pitch change: water must not sound sped up
   clearTimeout(releaseTimer);
   if (lv <= 0.01) releaseTimer = setTimeout(stopBeat, 900);
-}
-
-/** A pencil writing: scratchy filtered noise in short strokes, with a lift between the two words.
- *  Timed to the hero's 2.8s write animation. Silent until audio is unlocked by a gesture. */
-export function pencil() {
-  if (!enabled || !ctx || ctx.state !== 'running') return;
-  const c = ctx;
-  const t0 = c.currentTime + 0.2; // the animation starts 0.2s in
-  const len = 3.4;
-  const buf = c.createBuffer(1, Math.floor(c.sampleRate * len), c.sampleRate);
-  const d = buf.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  const src = c.createBufferSource();
-  src.buffer = buf;
-  const hp = c.createBiquadFilter();
-  hp.type = 'highpass';
-  hp.frequency.value = 1800;
-  const bp = c.createBiquadFilter();
-  bp.type = 'bandpass';
-  bp.Q.value = 0.9;
-  const gain = c.createGain();
-  gain.gain.setValueAtTime(0, t0);
-  // Strokes: short bursts, each a little different in loudness and grain, until the clip edge finishes.
-  let t = 0;
-  const end = 2.8;
-  while (t < end) {
-    const wordGap = t > 1.35 && t < 1.6;
-    if (wordGap) { t = 1.62; continue; }
-    const dur = 0.07 + Math.random() * 0.09;
-    const peak = 0.05 + Math.random() * 0.06;
-    gain.gain.setTargetAtTime(peak, t0 + t, 0.012);
-    bp.frequency.setValueAtTime(2800 + Math.random() * 2200, t0 + t);
-    t += dur;
-    gain.gain.setTargetAtTime(0.004, t0 + t, 0.015);
-    t += 0.02 + Math.random() * 0.05;
-  }
-  gain.gain.setTargetAtTime(0, t0 + end, 0.05);
-  src.connect(hp).connect(bp).connect(gain).connect(c.destination);
-  src.start(t0 - 0.2 < c.currentTime ? c.currentTime : t0 - 0.2);
-  src.stop(t0 + len);
 }
