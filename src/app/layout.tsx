@@ -29,12 +29,13 @@ const body = Geist({
 const themeScript = `(function(){try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})()`;
 
 export const metadata: Metadata = {
-  title: 'Achike Chude | Lead Engineer & Fullstack Developer',
+  title: 'Achike Chude | Lead Engineer, Mobile Engineer & Fullstack Developer',
   description:
-    'Portfolio of Achike Chude - Frontend-Heavy Fullstack Developer Lead Engineer at VeelNeel TechCodes building live products with Next.js, React Native, Go, .NET Core, Node.js and TypeScript.',
+    'Portfolio of Achike Chude - Frontend-Heavy Fullstack Developer Lead Engineer and Mobile Engineer at VeelNeel TechCodes building live products with Next.js, React Native, SwiftUI, Kotlin, Go, .NET Core, Node.js and TypeScript.',
   keywords: [
     'Achike Chude',
     'Fullstack Developer',
+    'Mobile Engineer',
     'Next.js',
     'React Native',
     'TypeScript',
@@ -45,7 +46,7 @@ export const metadata: Metadata = {
     icon: '/images/favicon.ico',
   },
   openGraph: {
-    title: 'Achike Chude | Lead Engineer & Fullstack Developer',
+    title: 'Achike Chude | Lead Engineer, Mobile Engineer & Fullstack Developer',
     description:
       'Lead Engineer shipping live products: MedNexa, Discova and Aeteron Robotics. Next.js, Go, .NET Core, TypeScript.',
     type: 'website',

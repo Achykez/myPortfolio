@@ -122,7 +122,7 @@ export function Hero() {
       <Inner>
         <Mark />
         <Foot>
-          <p className="lead">Lead engineer shipping production web and mobile software.</p>
+          <p className="lead">Lead engineer and mobile engineer shipping production web and mobile software.</p>
           <Actions>
             <Magnetic><Primary href="#projects">See selected work</Primary></Magnetic>
             <Magnetic><Ghost href="#contact">Hire me</Ghost></Magnetic>

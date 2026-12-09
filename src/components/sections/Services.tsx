@@ -12,8 +12,8 @@ const services = [
   },
   {
     title: 'Mobile apps',
-    text: 'Cross-platform iOS and Android apps that share logic with the web product.',
-    stack: ['React Native', 'Expo'], proof: '4 apps at HOLON Labs, Lico Leverage',
+    text: 'iOS and Android apps, cross-platform or fully native, that share logic with the web product.',
+    stack: ['React Native', 'Expo', 'SwiftUI', 'Kotlin', 'Jetpack Compose'], proof: '4 apps at HOLON Labs, Lico Leverage',
   },
   {
     title: 'Backend services & APIs',

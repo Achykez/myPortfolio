@@ -12,6 +12,7 @@ const facts = [
   ['AI', 'Prompt engineering'],
   ['Cloud', 'Docker, AWS, Microsoft Azure, GCP'],
   ['Frontend', 'Next.js, React, React Native'],
+  ['Native mobile', 'SwiftUI, Kotlin, Jetpack Compose'],
   ['Data', 'PostgreSQL, MongoDB, SQL'],
 ];
 
@@ -23,7 +24,7 @@ export function About() {
         <Portrait>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/images/achike.jpg" alt="Portrait of Achike Chude" loading="lazy" />
-          <figcaption>Achike Chude, Lead Engineer</figcaption>
+          <figcaption>Achike Chude, Lead and Mobile Engineer</figcaption>
         </Portrait>
         <Right>
           <p>

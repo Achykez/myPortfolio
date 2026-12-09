@@ -10,11 +10,11 @@ import { VscAzure } from 'react-icons/vsc';
 import { FiCpu } from 'react-icons/fi';
 import {
   SiNextdotjs, SiTypescript, SiJavascript, SiMysql, SiPython, SiElectron,
-  SiMongodb, SiRust, SiDocker, SiGooglecloud, SiExpo, SiPostgresql, SiTailwindcss, SiExpress, SiGo, SiDotnet, SiRedux,
+  SiMongodb, SiRust, SiSwift, SiKotlin, SiJetpackcompose, SiDocker, SiGooglecloud, SiExpo, SiPostgresql, SiTailwindcss, SiExpress, SiGo, SiDotnet, SiRedux,
 } from 'react-icons/si';
 
 export const iconMap: Record<string, React.ReactNode> = {
-  FaGithub: <FaGithub />, FaLinkedin: <FaLinkedin />, FaInstagram: <FaInstagram />, FaXTwitter: <FaXTwitter />, FaReact: <FaReact />,
+  SiSwift: <SiSwift />, SiKotlin: <SiKotlin />, SiJetpackcompose: <SiJetpackcompose />, FaGithub: <FaGithub />, FaLinkedin: <FaLinkedin />, FaInstagram: <FaInstagram />, FaXTwitter: <FaXTwitter />, FaReact: <FaReact />,
   FaNode: <FaNode />, FaCss3Alt: <FaCss3Alt />, SiNextdotjs: <SiNextdotjs />,
   SiTypescript: <SiTypescript />, SiJavascript: <SiJavascript />, SiMysql: <SiMysql />,
   SiPython: <SiPython />, SiElectron: <SiElectron />, SiMongodb: <SiMongodb />,
