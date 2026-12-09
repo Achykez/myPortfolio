@@ -24,6 +24,7 @@ export function Experience() {
             <Head>
               <h3>{e.role}</h3>
               {e.current && <Badge>Current</Badge>}
+              {e.role.startsWith('Former') && <Badge $muted>Former</Badge>}
             </Head>
             <Company>
               <strong>{e.company}</strong>
@@ -61,9 +62,11 @@ const Head = styled.div`
   display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem;
   h3 { font-size: 1.3rem; letter-spacing: -0.02em; color: ${({ theme }) => theme.colors.text}; }
 `;
-const Badge = styled.span`
+const Badge = styled.span<{ $muted?: boolean }>`
   font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.2rem 0.55rem; border-radius: 6px;
-  background: ${({ theme }) => theme.colors.accent}; color: #06121f;
+  background: ${({ theme, $muted }) => ($muted ? 'transparent' : theme.colors.accent)};
+  color: ${({ theme, $muted }) => ($muted ? theme.colors.textSecondary : '#06121f')};
+  border: 1px solid ${({ theme, $muted }) => ($muted ? theme.colors.border : theme.colors.accent)};
 `;
 const Company = styled.div`
   display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; font-size: 0.95rem;

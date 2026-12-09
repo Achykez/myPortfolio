@@ -224,7 +224,7 @@ export const experience: Experience[] = [
   },
   {
     company: 'IBX Team',
-    role: 'Frontend Developer · Full Stack Engineer',
+    role: 'Former Lead Frontend Engineer',
     period: 'Mar 2024 – Dec 2025',
     links: [
       { label: 'ibxp2p.com', url: 'https://www.ibxp2p.com' },
