@@ -60,6 +60,20 @@ const Tiles = styled.div`
   border-top: var(--rule-hair) solid var(--color-rule);
 `;
 const Tile = styled.div`
+  /* Each tile drifts in as it enters the viewport and out as it leaves (scroll-driven; phones included).
+     Visible by default: browsers without scroll timelines, and reduced motion, simply show the list. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: tile-flow linear both;
+      animation-timeline: view();
+    }
+  }
+  @keyframes tile-flow {
+    0% { opacity: 0; transform: translateY(32px) scale(0.96); }
+    28% { opacity: 1; transform: none; }
+    72% { opacity: 1; transform: none; }
+    100% { opacity: 0; transform: translateY(-32px) scale(0.96); }
+  }
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   column-gap: var(--space-sm);

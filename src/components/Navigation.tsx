@@ -150,7 +150,7 @@ export function Navigation() {
     <Bar>
       <Inner aria-label="Primary">
         <Home type="button" onClick={handleHomeClick} aria-label="Achike Chude, home">
-          <LogoIcon width={44} height={44} />
+          <LogoIcon width={48} height={48} weight={6} />
         </Home>
         <Links>
           {links.map(renderLink)}

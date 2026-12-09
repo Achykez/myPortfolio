@@ -5,6 +5,8 @@ interface LogoIconProps {
   height?: number | string;
   className?: string;
   fill?: string;
+  /** Extra boldness: outlines the shapes in the same colour, in viewBox units (0 keeps the original weight). */
+  weight?: number;
   "aria-label"?: string;
 }
 
@@ -13,6 +15,7 @@ export function LogoIcon({
   height = 319,
   className,
   fill = "currentColor",
+  weight = 0,
   "aria-label": ariaLabel = "Logo",
 }: LogoIconProps) {
   return (
@@ -23,6 +26,7 @@ export function LogoIcon({
       height={height}
       viewBox="0 0 300.000000 319.000000"
       preserveAspectRatio="xMidYMid meet"
+      overflow="visible"
       className={className}
       aria-label={ariaLabel}>
       <metadata>
@@ -31,7 +35,9 @@ export function LogoIcon({
       <g
         transform="translate(0.000000,319.000000) scale(0.100000,-0.100000)"
         fill={fill}
-        stroke="none">
+        stroke={weight ? fill : "none"}
+        strokeWidth={weight * 10}
+        strokeLinejoin="round">
         <path
           d="M1146 2512 c-61 -153 -181 -449 -266 -657 -27 -66 -81 -199 -120
 -295 -64 -158 -225 -548 -265 -643 l-15 -37 165 2 165 3 66 150 c36 83 80 185
