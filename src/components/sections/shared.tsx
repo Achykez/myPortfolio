@@ -3,8 +3,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import styled, { css } from 'styled-components';
 import {
-  FaGithub, FaLinkedin, FaReact, FaNode, FaCss3Alt, FaAws,
+  FaGithub, FaLinkedin, FaInstagram, FaReact, FaNode, FaCss3Alt, FaAws,
 } from 'react-icons/fa';
+import { FaXTwitter } from 'react-icons/fa6';
 import { VscAzure } from 'react-icons/vsc';
 import { FiCpu } from 'react-icons/fi';
 import {
@@ -13,7 +14,7 @@ import {
 } from 'react-icons/si';
 
 export const iconMap: Record<string, React.ReactNode> = {
-  FaGithub: <FaGithub />, FaLinkedin: <FaLinkedin />, FaReact: <FaReact />,
+  FaGithub: <FaGithub />, FaLinkedin: <FaLinkedin />, FaInstagram: <FaInstagram />, FaXTwitter: <FaXTwitter />, FaReact: <FaReact />,
   FaNode: <FaNode />, FaCss3Alt: <FaCss3Alt />, SiNextdotjs: <SiNextdotjs />,
   SiTypescript: <SiTypescript />, SiJavascript: <SiJavascript />, SiMysql: <SiMysql />,
   SiPython: <SiPython />, SiElectron: <SiElectron />, SiMongodb: <SiMongodb />,

@@ -51,6 +51,16 @@ export const socialLinks = [
     url: 'https://linkedin.com/in/achykez',
     icon: 'FaLinkedin',
   },
+  {
+    name: 'Instagram',
+    url: 'https://instagram.com/achykez',
+    icon: 'FaInstagram',
+  },
+  {
+    name: 'X',
+    url: 'https://x.com/im_chyke',
+    icon: 'FaXTwitter',
+  },
 ];
 
 
@@ -184,6 +194,24 @@ export const featuredProjects: Project[] = [
     appType: 'web',
     appUrl: 'https://tryoneway.com',
     tags: ['Next.js', 'RTK Query', 'Retail'],
+  },
+  {
+    _id: 'featured-macbossaura',
+    title: 'MacBoss Aura',
+    role: 'Developer',
+    status: 'Live',
+    description:
+      'A fragrance house storefront showing curated collections of oils, eau de parfum, aquatic scents and body sprays, delivered nationwide with orders placed by message.',
+    highlights: [
+      'Four collections: Oil, Alcohol, Aqua and Body Spray',
+      'Nationwide delivery from Lagos to Kano, Abuja and Port Harcourt',
+      'One-tap ordering over WhatsApp and phone',
+    ],
+    image: '/projects/macbossaura.jpg',
+    accent: '#d4a24c',
+    appType: 'web',
+    appUrl: 'https://macbossaura.netlify.app',
+    tags: ['Fragrance', 'Storefront', 'Web app'],
   },
 ];
 
