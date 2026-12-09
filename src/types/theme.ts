@@ -29,5 +29,7 @@ export interface Theme {
   };
 }
 
-export type ThemeMode = 'light' | 'dark';
+export type ThemeMode = 'light' | 'dark' | 'glass';
+
+export const THEME_MODES: ThemeMode[] = ['light', 'dark', 'glass'];
 

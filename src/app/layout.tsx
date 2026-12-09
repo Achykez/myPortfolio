@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import './globals.css';
 import { ThemeProvider } from '../contexts/ThemeContext';
+import StyledComponentsRegistry from '../lib/StyledComponentsRegistry';
 import { PageLoaderWrapper } from '../components/PageLoaderWrapper';
 
 const inter = localFont({
@@ -27,9 +28,9 @@ const inter = localFont({
 });
 
 export const metadata: Metadata = {
-  title: 'Achike Chude | Frontend-Heavy Fullstack Developer',
+  title: 'Achike Chude | Lead Engineer & Fullstack Developer',
   description:
-    'Portfolio of Achike Chude - Frontend-Heavy Fullstack Developer specializing in Next.js, React Native, Node.js, Electron, and TypeScript.',
+    'Portfolio of Achike Chude - Frontend-Heavy Fullstack Developer Lead Engineer at VeelNeel TechCodes building live products with Next.js, React Native, Go, .NET Core, Node.js and TypeScript.',
   keywords: [
     'Achike Chude',
     'Fullstack Developer',
@@ -43,9 +44,9 @@ export const metadata: Metadata = {
     icon: '/images/favicon.ico',
   },
   openGraph: {
-    title: 'Achike Chude | Frontend-Heavy Fullstack Developer',
+    title: 'Achike Chude | Lead Engineer & Fullstack Developer',
     description:
-      'Building modern web & cross-platform experiences with Next.js, React Native, Node.js, Electron, and TypeScript.',
+      'Lead Engineer shipping live products: MedNexa, Discova and Aeteron Robotics. Next.js, Go, .NET Core, TypeScript.',
     type: 'website',
   },
 };
@@ -58,9 +59,11 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={inter.variable}>
-        <ThemeProvider>
-          <PageLoaderWrapper>{children}</PageLoaderWrapper>
-        </ThemeProvider>
+        <StyledComponentsRegistry>
+          <ThemeProvider>
+            <PageLoaderWrapper>{children}</PageLoaderWrapper>
+          </ThemeProvider>
+        </StyledComponentsRegistry>
       </body>
     </html>
   );

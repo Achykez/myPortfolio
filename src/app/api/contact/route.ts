@@ -73,8 +73,8 @@ export async function POST(request: NextRequest) {
     // Send email using Resend
     const resend = getResend();
     const { data, error } = await resend.emails.send({
-      from: 'Portfolio Contact <onboarding@resend.dev>', // Update with your verified domain
-      to: ['chyke.ghoul@gmail.com'],
+      from: process.env.CONTACT_FROM || 'Portfolio Contact <onboarding@resend.dev>',
+      to: [process.env.CONTACT_TO || 'chyke.ghoul@gmail.com'],
       replyTo: email,
       subject: `New Contact Form Submission from ${name}`,
       html: `

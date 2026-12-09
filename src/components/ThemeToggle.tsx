@@ -4,7 +4,7 @@ import React from 'react';
 import styled from 'styled-components';
 import { motion } from 'framer-motion';
 import { useTheme } from '../contexts/ThemeContext';
-import { FiSun, FiMoon, FiHexagon as FiSparkles } from 'react-icons/fi';
+import { FiSun, FiMoon, FiLayers } from 'react-icons/fi';
 
 const ToggleButton = styled(motion.button)<{ $themeMode?: string }>`
   background: ${({ theme, $themeMode }) => 
@@ -57,7 +57,7 @@ export function ThemeToggle() {
   const getIcon = () => {
     if (themeMode === 'light') return <FiMoon size={20} />;
     if (themeMode === 'dark') return <FiSun size={20} />;
-    return <FiSparkles size={20} />;
+    return <FiLayers size={20} />;
   };
 
   return (
