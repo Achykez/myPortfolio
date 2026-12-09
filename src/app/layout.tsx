@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Hedvig_Letters_Serif, Geist } from 'next/font/google';
+import { Hedvig_Letters_Serif, Geist, Allura } from 'next/font/google';
 import './globals.css';
 import { ThemeProvider } from '../contexts/ThemeContext';
 import StyledComponentsRegistry from '../lib/StyledComponentsRegistry';
@@ -9,6 +9,13 @@ const display = Hedvig_Letters_Serif({
   weight: '400',
   subsets: ['latin'],
   variable: '--font-hedvig',
+  display: 'swap',
+});
+
+const script = Allura({
+  weight: '400',
+  subsets: ['latin'],
+  variable: '--font-script-next',
   display: 'swap',
 });
 
@@ -51,7 +58,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${display.variable} ${body.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${display.variable} ${body.variable} ${script.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

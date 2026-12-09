@@ -92,7 +92,8 @@ export function pop(kind: 'pop' | 'up' = 'pop') {
   osc.stop(t + 0.14);
 }
 
-/** Browsers start audio only after a tap or click; call this from the first one, including on touch. */
+/** Browsers start audio only after a real gesture (click, tap, key press). Call this from every such event
+ *  until the context is running: touch counts on pointerup/touchend, not pointerdown, so one event is not enough. */
 export function unlockAudio() {
   if (typeof window === 'undefined') return;
   const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -155,4 +156,44 @@ export function heartbeatTo(level: number) {
   beatNode.src.playbackRate.setTargetAtTime(0.9 + lv * 0.3, t, 0.25);
   clearTimeout(releaseTimer);
   if (lv <= 0.01) releaseTimer = setTimeout(stopBeat, 900);
+}
+
+/** A pencil writing: scratchy filtered noise in short strokes, with a lift between the two words.
+ *  Timed to the hero's 2.8s write animation. Silent until audio is unlocked by a gesture. */
+export function pencil() {
+  if (!enabled || !ctx || ctx.state !== 'running') return;
+  const c = ctx;
+  const t0 = c.currentTime + 0.2; // the animation starts 0.2s in
+  const len = 3.4;
+  const buf = c.createBuffer(1, Math.floor(c.sampleRate * len), c.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const src = c.createBufferSource();
+  src.buffer = buf;
+  const hp = c.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.value = 1800;
+  const bp = c.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.Q.value = 0.9;
+  const gain = c.createGain();
+  gain.gain.setValueAtTime(0, t0);
+  // Strokes: short bursts, each a little different in loudness and grain, until the clip edge finishes.
+  let t = 0;
+  const end = 2.8;
+  while (t < end) {
+    const wordGap = t > 1.35 && t < 1.6;
+    if (wordGap) { t = 1.62; continue; }
+    const dur = 0.07 + Math.random() * 0.09;
+    const peak = 0.05 + Math.random() * 0.06;
+    gain.gain.setTargetAtTime(peak, t0 + t, 0.012);
+    bp.frequency.setValueAtTime(2800 + Math.random() * 2200, t0 + t);
+    t += dur;
+    gain.gain.setTargetAtTime(0.004, t0 + t, 0.015);
+    t += 0.02 + Math.random() * 0.05;
+  }
+  gain.gain.setTargetAtTime(0, t0 + end, 0.05);
+  src.connect(hp).connect(bp).connect(gain).connect(c.destination);
+  src.start(t0 - 0.2 < c.currentTime ? c.currentTime : t0 - 0.2);
+  src.stop(t0 + len);
 }

@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import styled, { keyframes } from 'styled-components';
 import { printed, printedPrimary, Magnetic, cropMarks } from './shared';
+import { pencil } from '../../lib/sound';
 
 /** Real metrics of the face the name is set in, in units of 1000, measured in the browser. */
 type Glyph = { ch: string; left: number; width: number; adv: number };
@@ -47,7 +48,28 @@ function Mark() {
     };
     document.fonts.ready.then(run);
     window.addEventListener('resize', run);
-    return () => { live = false; window.removeEventListener('resize', run); };
+
+    // Each time the name scrolls back into view it is written again, with a pencil on paper.
+    const el = h1.current;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let armed = false; // false until it has first left the screen, so the load animation is not doubled
+    const io = new IntersectionObserver(
+      ([en]) => {
+        if (!el) return;
+        if (en.intersectionRatio < 0.15) { armed = true; return; }
+        if (en.intersectionRatio >= 0.6 && armed && !reduce) {
+          armed = false;
+          el.style.animation = 'none';
+          void el.offsetWidth; // restart the CSS animation
+          el.style.animation = '';
+          pencil();
+        }
+      },
+      { threshold: [0, 0.15, 0.6] },
+    );
+    if (el) io.observe(el);
+    if (!reduce) pencil(); // first load: plays only if audio is already unlocked
+    return () => { live = false; io.disconnect(); window.removeEventListener('resize', run); };
   }, []);
 
   const guides = m && [
@@ -101,7 +123,6 @@ export function Hero() {
   return (
     <Wrap id="home" className="proof">
       <Inner>
-        <Caption>Wordmark, set in Hedvig Letters Serif, measured in units of 1000. Point at a letter to measure it.</Caption>
         <Mark />
         <Foot>
           <p className="lead">Lead engineer shipping production web and mobile software.</p>
@@ -125,30 +146,33 @@ const Wrap = styled.section`
 const Inner = styled.div`
   max-width: var(--container);
   margin-inline: auto;
-  padding: var(--space-lg) var(--gutter) var(--space-2xl);
+  padding: var(--space-xl) var(--gutter) var(--space-2xl);
   display: grid;
   gap: var(--space-xl);
-`;
-const Caption = styled.p`
-  font-size: var(--text-xs);
-  font-weight: 500;
-  color: var(--color-muted);
-  border-bottom: var(--rule-hair) solid var(--color-ink);
-  padding-bottom: var(--space-xs);
 `;
 const MarkWrap = styled.div`
   position: relative;
   cursor: crosshair;
   padding-block: var(--space-lg);
 `;
-const rise = keyframes`from { opacity: 0; transform: translateY(0.12em); } to { opacity: 1; transform: none; }`;
+/* The name is written left to right, as if signed: a clip edge sweeps across with an uneven pen speed. */
+const write = keyframes`
+  0% { clip-path: inset(-20% 100% -30% -2%); }
+  18% { clip-path: inset(-20% 78% -30% -2%); }
+  46% { clip-path: inset(-20% 46% -30% -2%); }
+  62% { clip-path: inset(-20% 38% -30% -2%); }
+  100% { clip-path: inset(-20% -4% -30% -2%); }
+`;
 const Name = styled.h1`
-  animation: ${rise} var(--dur-long) var(--ease-out) both;
+  font-family: var(--font-script);
+  font-weight: 400;
+  animation: ${write} 2.8s cubic-bezier(0.45, 0.05, 0.35, 1) 0.2s both;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
   max-width: none;
-  font-size: clamp(3rem, 11.4vw, 10.5rem);
-  line-height: 1.12;
+  font-size: clamp(4rem, 15.5vw, 14rem);
+  line-height: 1.2;
+  letter-spacing: 0;
   white-space: nowrap;
-  letter-spacing: var(--tracking-display);
 `;
 const Measure = styled.div`
   ${cropMarks}

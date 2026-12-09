@@ -6,9 +6,10 @@ import { heartbeatTo, unlockAudio } from '../lib/sound';
 /** Scrolling plays the heartbeat: louder the faster you scroll, fading out when you stop. Works on touch. */
 export function ScrollSound() {
   useEffect(() => {
-    // The first tap or click unlocks audio; touch devices have no hover, so this is their way in.
+    // The first real gesture anywhere unlocks audio. Touch only counts on release, so listen to all of them.
+    const gestures = ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click'] as const;
     const unlock = () => unlockAudio();
-    window.addEventListener('pointerdown', unlock, { once: true });
+    gestures.forEach((g) => window.addEventListener(g, unlock, { capture: true, passive: true }));
 
     let lastY = window.scrollY;
     let lastT = performance.now();
@@ -38,7 +39,7 @@ export function ScrollSound() {
     document.addEventListener('visibilitychange', onHide);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
-      window.removeEventListener('pointerdown', unlock);
+      gestures.forEach((g) => window.removeEventListener(g, unlock, { capture: true }));
       window.removeEventListener('scroll', onScroll);
       document.removeEventListener('visibilitychange', onHide);
       cancelAnimationFrame(raf);
