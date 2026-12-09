@@ -10,6 +10,7 @@ const facts = [
   ['Also', 'Lead Engineer, VeelNeel TechCodes'],
   ['Backend', 'Go, .NET Core, Node.js, Rust (dabbling)'],
   ['AI', 'Prompt engineering'],
+  ['Cloud', 'Docker, AWS, Microsoft Azure, GCP'],
   ['Frontend', 'Next.js, React, React Native'],
   ['Data', 'PostgreSQL, MongoDB, SQL'],
 ];

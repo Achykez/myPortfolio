@@ -31,6 +31,11 @@ const services = [
     stack: ['Electron.js', 'TypeScript'], proof: 'Web tech, native reach',
   },
   {
+    title: 'Cloud & deployment',
+    text: 'Containerised apps shipped to the major clouds, from build to running service.',
+    stack: ['Docker', 'AWS', 'Microsoft Azure', 'GCP'], proof: 'Docker plus the three major clouds',
+  },
+  {
     title: 'AI & prompt engineering',
     text: 'Prompt design and AI-assisted workflows that fit into real products.',
     stack: ['Prompt engineering', 'AI integration'], proof: 'Master prompt engineer, with Rust on the side',

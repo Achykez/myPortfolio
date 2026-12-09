@@ -8,6 +8,7 @@ import { Navigation } from "./Navigation";
 import { SectionRail } from "./SectionRail";
 import { ClickSound } from "./ClickSound";
 import { Cursor } from "./Cursor";
+import { ScrollSound } from "./ScrollSound";
 import { ComingSoonModal } from "./ComingSoonModal";
 import { ProjectDetailModal } from "./ProjectDetailModal";
 import { Project } from "../types/project";
@@ -65,6 +66,7 @@ export function PageContent() {
       <SectionRail />
       <ClickSound />
       <Cursor />
+      <ScrollSound />
       <main>
         <Hero />
         <Ticker />

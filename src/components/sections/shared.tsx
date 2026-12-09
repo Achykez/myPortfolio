@@ -3,12 +3,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import styled, { css } from 'styled-components';
 import {
-  FaGithub, FaLinkedin, FaReact, FaNode, FaCss3Alt,
+  FaGithub, FaLinkedin, FaReact, FaNode, FaCss3Alt, FaAws,
 } from 'react-icons/fa';
+import { VscAzure } from 'react-icons/vsc';
 import { FiCpu } from 'react-icons/fi';
 import {
   SiNextdotjs, SiTypescript, SiJavascript, SiMysql, SiPython, SiElectron,
-  SiMongodb, SiRust, SiExpo, SiPostgresql, SiTailwindcss, SiExpress, SiGo, SiDotnet, SiRedux,
+  SiMongodb, SiRust, SiDocker, SiGooglecloud, SiExpo, SiPostgresql, SiTailwindcss, SiExpress, SiGo, SiDotnet, SiRedux,
 } from 'react-icons/si';
 
 export const iconMap: Record<string, React.ReactNode> = {
@@ -18,6 +19,7 @@ export const iconMap: Record<string, React.ReactNode> = {
   SiPython: <SiPython />, SiElectron: <SiElectron />, SiMongodb: <SiMongodb />,
   SiExpo: <SiExpo />, SiPostgresql: <SiPostgresql />, SiTailwindcss: <SiTailwindcss />,
   SiExpress: <SiExpress />, SiGo: <SiGo />, SiDotnet: <SiDotnet />, SiRedux: <SiRedux />, SiRust: <SiRust />, FiCpu: <FiCpu />,
+  SiDocker: <SiDocker />, FaAws: <FaAws />, VscAzure: <VscAzure />, SiGooglecloud: <SiGooglecloud />,
 };
 
 /** Crop marks: eight 1px ticks set off the corners of a printed piece. */

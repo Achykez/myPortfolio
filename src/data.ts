@@ -1,7 +1,7 @@
 // Skills and Social Links Data for Portfolio (TypeScript)
 import type { Project } from './types/project';
 
-export type SkillCategory = 'Frontend' | 'Backend' | 'Mobile' | 'Data' | 'Desktop' | 'AI';
+export type SkillCategory = 'Frontend' | 'Backend' | 'Mobile' | 'Data' | 'Desktop' | 'AI' | 'Cloud';
 
 export interface Skill {
   id: number;
@@ -14,6 +14,10 @@ export interface Skill {
 }
 
 export const skills: Skill[] = [
+  { id: 20, tech: 'Docker', icon: 'SiDocker', category: 'Cloud' },
+  { id: 21, tech: 'AWS', icon: 'FaAws', category: 'Cloud' },
+  { id: 22, tech: 'Microsoft Azure', icon: 'VscAzure', category: 'Cloud' },
+  { id: 23, tech: 'GCP', icon: 'SiGooglecloud', category: 'Cloud' },
   { id: 18, tech: 'Prompt engineering', icon: 'FiCpu', category: 'AI', isNew: true, blurb: 'Prompt design for AI features and workflows' },
   { id: 19, tech: 'Rust', icon: 'SiRust', category: 'Backend', isNew: true, blurb: 'Systems programming, as a side practice' },
   { id: 15, tech: 'Go', icon: 'SiGo', category: 'Backend', color: '#00ADD8', isNew: true, blurb: 'Fast, concurrent services and APIs' },

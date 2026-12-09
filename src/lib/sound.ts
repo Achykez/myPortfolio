@@ -14,6 +14,7 @@ export const subscribeSound = (f: () => void) => { subs.add(f); return () => { s
 export const getSoundEnabled = () => enabled;
 export function setSoundEnabled(on: boolean) {
   enabled = on;
+  if (!on) heartbeatTo(0);
   localStorage.setItem(KEY, on ? 'on' : 'off');
   notify();
 }
@@ -74,6 +75,7 @@ export function pop(kind: 'pop' | 'up' = 'pop') {
   if (!AC) return;
   ctx ??= new AC();
   if (ctx.state === 'suspended') void ctx.resume();
+  void loadBeat(ctx);
   const t = ctx.currentTime;
   const jitter = 1 + (Math.random() - 0.5) * 0.12;
   const osc = ctx.createOscillator();
@@ -88,4 +90,69 @@ export function pop(kind: 'pop' | 'up' = 'pop') {
   osc.connect(gain).connect(ctx.destination);
   osc.start(t);
   osc.stop(t + 0.14);
+}
+
+/** Browsers start audio only after a tap or click; call this from the first one, including on touch. */
+export function unlockAudio() {
+  if (typeof window === 'undefined') return;
+  const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+  if (!AC) return;
+  ctx ??= new AC();
+  if (ctx.state === 'suspended') void ctx.resume();
+  void loadBeat(ctx);
+}
+
+/** The heartbeat under the scroll: public/sounds/heartbeat.mp3 plays from its start when scrolling begins,
+ *  louder and a touch quicker the faster you scroll, and fades out when you stop.
+ *  level runs 0 to 1; 0 fades it and releases the source. */
+let beat: AudioBuffer | null = null;
+let beatLoading = false;
+let beatNode: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
+let releaseTimer: ReturnType<typeof setTimeout> | undefined;
+
+async function loadBeat(c: AudioContext) {
+  if (beat || beatLoading) return;
+  beatLoading = true;
+  try {
+    const res = await fetch('/sounds/heartbeat.mp3');
+    beat = await c.decodeAudioData(await res.arrayBuffer());
+  } catch {
+    // No file or no decoder: the page simply stays quiet while scrolling.
+  }
+  beatLoading = false;
+}
+
+function startBeat(c: AudioContext) {
+  if (!beat) return;
+  const src = c.createBufferSource();
+  const gain = c.createGain();
+  src.buffer = beat;
+  gain.gain.value = 0;
+  src.connect(gain).connect(c.destination);
+  src.onended = () => { if (beatNode?.src === src) beatNode = null; };
+  src.start();
+  beatNode = { src, gain };
+}
+
+function stopBeat() {
+  if (!beatNode) return;
+  const { src } = beatNode;
+  beatNode = null;
+  try { src.stop(); } catch { /* already ended */ }
+}
+
+export function heartbeatTo(level: number) {
+  if (!ctx) return;
+  const lv = enabled ? Math.max(0, Math.min(1, level)) : 0;
+  if (ctx.state !== 'running') {
+    if (lv <= 0.01) stopBeat();
+    return;
+  }
+  if (lv > 0.01 && !beatNode) startBeat(ctx);
+  if (!beatNode) return;
+  const t = ctx.currentTime;
+  beatNode.gain.gain.setTargetAtTime(lv * 0.85, t, 0.12);
+  beatNode.src.playbackRate.setTargetAtTime(0.9 + lv * 0.3, t, 0.25);
+  clearTimeout(releaseTimer);
+  if (lv <= 0.01) releaseTimer = setTimeout(stopBeat, 900);
 }

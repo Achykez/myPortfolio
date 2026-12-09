@@ -5,7 +5,7 @@ import styled from 'styled-components';
 import { skills, Skill, SkillCategory } from '../../data';
 import { Section, SectionHead, SectionTitle, iconMap, Label } from './shared';
 
-const categories: ('All' | SkillCategory)[] = ['All', 'Frontend', 'Backend', 'Mobile', 'Data', 'Desktop', 'AI'];
+const categories: ('All' | SkillCategory)[] = ['All', 'Frontend', 'Backend', 'Mobile', 'Data', 'Desktop', 'AI', 'Cloud'];
 
 export function TechStack() {
   const [active, setActive] = useState<'All' | SkillCategory>('All');
