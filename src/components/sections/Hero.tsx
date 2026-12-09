@@ -66,7 +66,15 @@ function Mark() {
       { threshold: [0, 0.15, 0.6] },
     );
     if (el) io.observe(el);
-    return () => { live = false; io.disconnect(); window.removeEventListener('resize', run); };
+    // The welcome screen covers the first write, so the name is written again as the site opens.
+    const replay = () => {
+      if (!el || reduce) return;
+      el.style.animation = 'none';
+      void el.offsetWidth;
+      el.style.animation = '';
+    };
+    window.addEventListener('welcome:done', replay);
+    return () => { live = false; io.disconnect(); window.removeEventListener('resize', run); window.removeEventListener('welcome:done', replay); };
   }, []);
 
   const guides = m && [
@@ -120,6 +128,7 @@ export function Hero() {
   return (
     <Wrap id="home" className="proof">
       <Inner>
+        <Hi>Hi, I&apos;m</Hi>
         <Mark />
         <Foot>
           <p className="lead">Lead engineer and mobile engineer shipping production web and mobile software.</p>
@@ -133,6 +142,16 @@ export function Hero() {
   );
 }
 
+const hiIn = keyframes`from { opacity: 0; transform: translateY(0.4em); } to { opacity: 1; transform: none; }`;
+const Hi = styled.p`
+  margin: 0 0 calc(-1 * var(--space-md));
+  font-family: var(--font-hedvig), serif;
+  font-size: clamp(1.5rem, 1rem + 2.4vw, 2.5rem);
+  line-height: 1.1;
+  color: var(--color-ink-2);
+  animation: ${hiIn} var(--dur-long) var(--ease-out) 150ms both;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+`;
 const draw = keyframes`from { transform: scaleX(0); } to { transform: scaleX(1); }`;
 
 const Wrap = styled.section`

@@ -12,6 +12,20 @@ export function initSound() {
 }
 export const subscribeSound = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 export const getSoundEnabled = () => enabled;
+
+/** True once the browser has actually let the audio run (it needs a tap, click or key press first). */
+let ready = false;
+export const getAudioReady = () => ready;
+function track(c: AudioContext) {
+  const sync = () => { const r = c.state === 'running'; if (r !== ready) { ready = r; notify(); } };
+  c.onstatechange = sync;
+  sync();
+}
+function makeCtx(AC: typeof AudioContext) {
+  const c = new AC();
+  track(c);
+  return c;
+}
 export function setSoundEnabled(on: boolean) {
   enabled = on;
   if (!on) scrollStreamTo(0);
@@ -77,7 +91,7 @@ export function pop(kind: 'pop' | 'up' = 'pop') {
   if (!enabled || typeof window === 'undefined') return;
   const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
   if (!AC) return;
-  ctx ??= new AC();
+  ctx ??= makeCtx(AC);
   if (ctx.state === 'suspended') void ctx.resume();
   void loadBeat(ctx);
   const t = ctx.currentTime;
@@ -113,7 +127,7 @@ export function unlockAudio() {
   if (typeof window === 'undefined') return;
   const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
   if (!AC) return;
-  ctx ??= new AC();
+  ctx ??= makeCtx(AC);
   if (ctx.state === 'suspended') void ctx.resume();
   void loadBeat(ctx);
 }

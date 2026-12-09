@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import styled, { css, keyframes } from 'styled-components';
 import { skills, Skill, SkillCategory } from '../../data';
 import { Section, SectionHead, SectionTitle, iconMap, Label } from './shared';
@@ -16,6 +16,24 @@ export function TechStack() {
   const shown = skills
     .filter((s) => active === 'All' || s.category === active)
     .sort((a, b) => Number(!!b.isNew) - Number(!!a.isNew));
+  // Scroll-driven animation (CSS view timelines) is missing from many phone browsers, notably iPhone Safari
+  // and Firefox on Android. There, an IntersectionObserver flips each tile in and out as it crosses the
+  // screen and CSS does the easing. Without JavaScript nothing is hidden.
+  const tilesRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = tilesRef.current;
+    if (!root || active !== 'All') return;
+    if (CSS.supports('animation-timeline', 'view()')) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const tiles = Array.from(root.querySelectorAll<HTMLElement>('[data-tile]'));
+    tiles.forEach((t) => { t.dataset.in = 'false'; });
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => { (e.target as HTMLElement).dataset.in = e.isIntersecting ? 'true' : 'false'; }),
+      { rootMargin: '-8% 0px -8% 0px', threshold: 0.2 },
+    );
+    tiles.forEach((t) => io.observe(t));
+    return () => { io.disconnect(); tiles.forEach((t) => { delete t.dataset.in; }); };
+  }, [active, shown.length]);
   const counts = (c: string) => (c === 'All' ? skills.length : skills.filter((s) => s.category === c).length);
 
   return (
@@ -30,9 +48,9 @@ export function TechStack() {
         ))}
       </Filters>
 
-      <Tiles>
+      <Tiles ref={tilesRef}>
         {shown.map((s: Skill, i) => (
-          <Tile key={s.id} $flow={active === 'All'}>
+          <Tile key={s.id} data-tile $flow={active === 'All'}>
             <Enter key={active} $go={go} style={{ '--i': Math.min(i, 9) } as React.CSSProperties}>
               <i aria-hidden>{iconMap[s.icon]}</i>
               <span>{s.tech}</span>
@@ -82,6 +100,15 @@ const Tile = styled.div<{ $flow: boolean }>`
       }
     }
   `}
+  /* No scroll timelines (iPhone Safari, Firefox on Android): the observer sets data-in, CSS eases it. */
+  ${(p) => p.$flow && css`
+    @supports not (animation-timeline: view()) {
+      @media (prefers-reduced-motion: no-preference) {
+        transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out);
+        &[data-in='false'] { opacity: 0; transform: translateY(32px) scale(0.96); }
+      }
+    }
+  `}
   @keyframes tile-flow {
     0% { opacity: 0; transform: translateY(32px) scale(0.96); }
     28% { opacity: 1; transform: none; }
@@ -110,6 +137,12 @@ const Tile = styled.div<{ $flow: boolean }>`
         @media (prefers-reduced-motion: no-preference) {
           &:nth-child(odd) { animation-name: tile-from-left; }
           &:nth-child(even) { animation-name: tile-from-right; }
+        }
+      }
+      @supports not (animation-timeline: view()) {
+        @media (prefers-reduced-motion: no-preference) {
+          &[data-in='false']:nth-child(odd) { transform: translateX(-56px); }
+          &[data-in='false']:nth-child(even) { transform: translateX(56px); }
         }
       }
     `}
