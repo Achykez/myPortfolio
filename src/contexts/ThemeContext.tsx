@@ -1,8 +1,8 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
-import { ThemeMode, Theme } from '../types/theme';
-import { lightTheme, darkTheme } from '../styles/theme';
+import { ThemeMode, Theme, THEME_MODES } from '../types/theme';
+import { themes } from '../styles/theme';
 
 interface ThemeContextType {
   theme: Theme;
@@ -19,7 +19,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setMounted(true);
     const savedTheme = localStorage.getItem('theme') as ThemeMode | null;
-    if (savedTheme && (savedTheme === 'light' || savedTheme === 'dark')) {
+    if (savedTheme && THEME_MODES.includes(savedTheme)) {
       setThemeMode(savedTheme);
     } else {
       const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -33,7 +33,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       document.documentElement.setAttribute('data-theme', themeMode);
       
       // Set CSS variables for theme colors
-      const currentTheme = themeMode === 'light' ? lightTheme : darkTheme;
+      const currentTheme = themes[themeMode];
       const root = document.documentElement;
       root.style.setProperty('--color-bg', currentTheme.colors.bg);
       root.style.setProperty('--color-bg-secondary', currentTheme.colors.bgSecondary);
@@ -48,10 +48,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [themeMode, mounted]);
 
   const toggleTheme = () => {
-    setThemeMode((prev) => (prev === 'light' ? 'dark' : 'light'));
+    setThemeMode((prev) => THEME_MODES[(THEME_MODES.indexOf(prev) + 1) % THEME_MODES.length]);
   };
 
-  const theme = themeMode === 'light' ? lightTheme : darkTheme;
+  const theme = themes[themeMode];
 
   // Always provide the context, even during SSR, using default dark theme
   return (

@@ -8,6 +8,13 @@ export interface Project {
   playStoreUrl?: string;
   githubUrl?: string;
   tags?: string[];
+  // Optional showcase fields (featured, code-defined projects)
+  role?: string;
+  status?: string;
+  image?: string;
+  accent?: string;
+  highlights?: string[];
+  comingSoon?: ('appstore' | 'playstore')[];
   createdAt?: Date;
   updatedAt?: Date;
 }

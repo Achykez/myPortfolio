@@ -58,3 +58,23 @@ export const darkTheme: Theme = {
   },
 };
 
+
+export const glassTheme: Theme = {
+  colors: {
+    primary: '#070b1a',
+    secondary: 'rgba(255, 255, 255, 0.06)',
+    accent: '#5eead4',
+    bg: '#070b1a',
+    bgSecondary: 'rgba(255, 255, 255, 0.06)',
+    text: '#f1f5ff',
+    textSecondary: '#aab4d4',
+    card: 'rgba(255, 255, 255, 0.08)',
+    border: 'rgba(255, 255, 255, 0.18)',
+    button: '#5eead4',
+    buttonHover: '#2dd4bf',
+  },
+  fonts: darkTheme.fonts,
+  breakpoints: darkTheme.breakpoints,
+};
+
+export const themes = { light: lightTheme, dark: darkTheme, glass: glassTheme };

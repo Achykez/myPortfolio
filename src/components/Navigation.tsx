@@ -11,7 +11,8 @@ import { useRouter } from "next/navigation";
 
 const navLinks = [
   { name: "Home", href: "#home" },
-  { name: "Skills", href: "#skills" },
+  { name: "Services", href: "#services" },
+  { name: "Stack", href: "#skills" },
   { name: "Projects", href: "#projects" },
   { name: "About", href: "#about" },
   { name: "Contact", href: "#contact" },
