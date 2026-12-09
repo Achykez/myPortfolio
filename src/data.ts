@@ -142,8 +142,94 @@ export const featuredProjects: Project[] = [
     appUrl: 'https://tranzakt.finance',
     tags: ['Fintech', 'Next.js', 'Modular CSS'],
   },
+  {
+    _id: 'featured-ibx',
+    title: 'Ibx Exchange',
+    role: 'Former Lead Frontend Engineer',
+    status: 'Live',
+    description:
+      'A Nigerian platform for peer-to-peer fiat trading, peer-to-peer lending, leverage trading and equity investment in vetted companies.',
+    highlights: [
+      'P2P fiat trading with live USD/NGN rates',
+      'Peer-to-peer lending and equity investing',
+      'Leverage trading on USD/NGN and top FX pairs',
+    ],
+    image: '/projects/ibx.jpg',
+    accent: '#8b5cf6',
+    appType: 'web',
+    appUrl: 'https://www.ibxp2p.com',
+    tags: ['Fintech', 'Trading', 'Frontend'],
+  },
+  {
+    _id: 'featured-oneway',
+    title: 'Oneway',
+    role: 'Former Lead Frontend Engineer',
+    status: 'Live',
+    description:
+      'An AI-powered inventory and self-checkout suite for supermarkets, with branded vendor storefronts and a scan-and-go shopping app.',
+    highlights: [
+      'Inventory and POS for vendors',
+      'Scan-and-go self-checkout for shoppers',
+      'Branded storefronts with real-time stock sync',
+    ],
+    image: '/projects/oneway.jpg',
+    accent: '#f97316',
+    appType: 'web',
+    appUrl: 'https://tryoneway.com',
+    tags: ['Retail', 'Inventory', 'Frontend'],
+  },
 ];
 
 // Projects hidden from the public page without deleting them from the database.
 // Remove a title from this list to show it again (e.g. once its domain is renewed).
 export const suspendedProjects: string[] = ['Imgos AI'];
+
+export interface Experience {
+  company: string;
+  role: string;
+  current?: boolean;
+  url?: string;
+  summary: string;
+}
+
+// Order: newest / current first. Dates are intentionally omitted until confirmed.
+export const experience: Experience[] = [
+  {
+    company: 'Tenece Professional Services',
+    role: 'Frontend Engineer',
+    current: true,
+    url: 'https://www.tenece.com',
+    summary: 'Frontend engineer on the professional services engineering team.',
+  },
+  {
+    company: 'VeelNeel TechCodes',
+    role: 'Lead Engineer',
+    current: true,
+    url: 'https://veelneeltechcodes.com',
+    summary: 'Leading engineering across MedNexa, Discova and Aeteron Robotics.',
+  },
+  {
+    company: 'Lico Leverage',
+    role: 'Frontend & Mobile Developer',
+    url: 'https://licoleverage.ng',
+    summary: 'Investment platform frontend, with iOS and Android apps coming soon.',
+  },
+  {
+    company: 'Ibx Exchange',
+    role: 'Former Lead Frontend Engineer',
+    url: 'https://www.ibxp2p.com',
+    summary: 'Led the frontend for a P2P trading, lending and investment platform.',
+  },
+  {
+    company: 'Oneway',
+    role: 'Former Lead Frontend Engineer',
+    url: 'https://tryoneway.com',
+    summary: 'Led the frontend for an AI inventory and self-checkout suite.',
+  },
+  {
+    company: 'Tranzakt Finance',
+    role: 'Frontend Engineer',
+    url: 'https://tranzakt.finance',
+    summary: 'Built the customer-facing frontend for a payments company.',
+  },
+];

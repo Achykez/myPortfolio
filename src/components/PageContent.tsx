@@ -13,6 +13,7 @@ import { Hero } from "./sections/Hero";
 import { Services } from "./sections/Services";
 import { TechStack } from "./sections/TechStack";
 import { Projects } from "./sections/Projects";
+import { Experience } from "./sections/Experience";
 import { About } from "./sections/About";
 import { Contact } from "./sections/Contact";
 
@@ -71,6 +72,7 @@ export function PageContent() {
             setIsProjectModalOpen(true);
           }}
         />
+        <Experience />
         <About />
         <Contact />
       </main>

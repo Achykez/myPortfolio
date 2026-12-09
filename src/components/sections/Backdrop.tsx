@@ -1,8 +1,21 @@
 'use client';
 
 import React, { useEffect } from 'react';
-import styled, { keyframes } from 'styled-components';
+import styled, { keyframes, createGlobalStyle } from 'styled-components';
 import { motion, useScroll, useSpring, useMotionValue, useMotionTemplate, useReducedMotion } from 'framer-motion';
+
+/* Phones and touch devices: stacked backdrop blurs exhaust GPU memory and crash
+   mobile browsers while scrolling long card lists, so drop them there.
+   (Kept in styled-components: the CSS pipeline strips the unprefixed property
+   from globals.css.) */
+const LightEffects = createGlobalStyle`
+  @media (max-width: 1024px), (hover: none) {
+    *, *::before, *::after {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+  }
+`;
 
 const drift = keyframes`
   0%   { transform: translate3d(0, 0, 0) scale(1); }
@@ -31,6 +44,7 @@ const Blob = styled.span<{ $x: string; $y: string; $size: string; $delay: string
   animation: ${drift} 22s ease-in-out infinite;
   animation-delay: ${(p) => p.$delay};
   @media (prefers-reduced-motion: reduce) { animation: none; }
+  @media (max-width: 1024px), (hover: none) { animation: none; filter: blur(60px); }
 `;
 
 const Grid = styled.div`
@@ -74,6 +88,7 @@ export function Backdrop() {
   const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
   return (
     <>
+      <LightEffects />
       <Bar style={{ scaleX }} aria-hidden />
       <Layer aria-hidden>
         <Grid />

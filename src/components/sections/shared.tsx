@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useSyncExternalStore } from 'react';
 import styled from 'styled-components';
 import { motion, useMotionValue, useSpring, useReducedMotion } from 'framer-motion';
 import {
@@ -82,5 +82,18 @@ export function Magnetic({ children, strength = 0.3 }: { children: React.ReactNo
       onMouseLeave={() => { x.set(0); y.set(0); }}>
       {children}
     </motion.div>
+  );
+}
+
+/** True on phones/tablets or touch-only devices. Used to skip GPU-heavy effects. */
+export function useLightMode() {
+  return useSyncExternalStore(
+    (cb) => {
+      const m = window.matchMedia('(max-width: 1024px), (hover: none)');
+      m.addEventListener('change', cb);
+      return () => m.removeEventListener('change', cb);
+    },
+    () => window.matchMedia('(max-width: 1024px), (hover: none)').matches,
+    () => false,
   );
 }

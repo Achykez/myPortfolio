@@ -6,7 +6,8 @@ import { motion } from 'framer-motion';
 import { Section, Eyebrow, SectionTitle, fadeInUp, revealProps } from './shared';
 
 const facts = [
-  ['Role', 'Lead Engineer, VeelNeel TechCodes'],
+  ['Now', 'Frontend Engineer, Tenece Professional Services'],
+  ['Also', 'Lead Engineer, VeelNeel TechCodes'],
   ['Backend', 'Go · .NET Core · Node.js'],
   ['Frontend', 'Next.js · React · React Native'],
   ['Data', 'PostgreSQL · MongoDB · SQL'],

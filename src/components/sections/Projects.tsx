@@ -7,7 +7,7 @@ import { FiArrowUpRight, FiCheck } from 'react-icons/fi';
 import { SiAppstore, SiGoogleplay } from 'react-icons/si';
 import { Project } from '../../types/project';
 import { Loader } from '../Loader';
-import { Section, Eyebrow, SectionTitle, fadeInUp, revealProps, Magnetic } from './shared';
+import { Section, Eyebrow, SectionTitle, fadeInUp, revealProps, Magnetic, useLightMode } from './shared';
 
 type Store = 'appstore' | 'playstore';
 
@@ -15,7 +15,9 @@ function CaseStudy({
   project, index, total, onComingSoon,
 }: { project: Project; index: number; total: number; onComingSoon: (s: Store) => void }) {
   const ref = useRef<HTMLElement>(null);
-  const reduce = useReducedMotion();
+  const reducedMotion = useReducedMotion();
+  const lightMode = useLightMode();
+  const reduce = reducedMotion || lightMode;
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
   const imgY = useTransform(scrollYProgress, [0, 1], reduce ? ['0%', '0%'] : ['-7%', '7%']);
   const px = useMotionValue(0);
@@ -158,6 +160,7 @@ const Card = styled(motion.article)<{ $accent: string; $i: number }>`
 const Glow = styled.span<{ $accent: string }>`
   position: absolute; z-index: -1; right: -10%; top: -20%; width: 60%; aspect-ratio: 1; border-radius: 50%;
   background: ${({ $accent }) => $accent}; opacity: 0.18; filter: blur(90px);
+  @media (max-width: ${({ theme }) => theme.breakpoints.tablet}), (hover: none) { display: none; }
 `;
 const Info = styled.div`display: grid; gap: 1rem; align-content: center;`;
 const Meta = styled.div`display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem;`;

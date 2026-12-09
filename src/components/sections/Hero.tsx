@@ -8,6 +8,7 @@ import { socialLinks } from '../../data';
 import { fadeInUp, stagger, iconMap, Magnetic } from './shared';
 
 const roles = [
+  'Frontend Engineer at Tenece Professional Services',
   'Lead Engineer at VeelNeel TechCodes',
   'Fullstack: Next.js · Go · .NET Core',
   'Shipping live products to production',
@@ -103,7 +104,7 @@ export function Hero() {
       <motion.div variants={fadeInUp}><Rotator /></motion.div>
       <Lede variants={fadeInUp}>
         I build and ship production software end to end, from React and Next.js interfaces to Go
-        and .NET Core services. Leading engineering on MedNexa, Discova and Aeteron Robotics, and building the frontend and mobile apps for Lico Leverage.
+        and .NET Core services. Frontend engineer at Tenece Professional Services, leading engineering at VeelNeel TechCodes, and former lead frontend engineer at Ibx and Oneway.
       </Lede>
       <Actions variants={fadeInUp}>
         <Magnetic><Primary href="#projects">See live work</Primary></Magnetic>
