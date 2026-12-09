@@ -6,7 +6,8 @@ import { motion } from 'framer-motion';
 import { Section, Eyebrow, SectionTitle, fadeInUp, revealProps } from './shared';
 
 const facts = [
-  ['Now', 'Frontend Engineer, Tenece Professional Services'],
+  ['Now', 'Software Engineer, Tenece Professional Services'],
+  ['Experience', '5+ years since Mar 2021'],
   ['Also', 'Lead Engineer, VeelNeel TechCodes'],
   ['Backend', 'Go · .NET Core · Node.js'],
   ['Frontend', 'Next.js · React · React Native'],
@@ -27,8 +28,8 @@ export function About() {
         <Right>
         <Text variants={fadeInUp}>
           I&apos;m a frontend-heavy fullstack engineer who handles the whole path from idea and design to
-          implementation and deployment. I lead engineering on live products at VeelNeel TechCodes,
-          working across web, mobile and desktop with React, Next.js, React Native and Electron, backed
+          implementation and deployment. I have been at Tenece Professional Services since 2021, lead engineering on live products
+          at VeelNeel TechCodes, and shipped four production mobile apps at HOLON Labs, working across web, mobile and desktop with React, Next.js, React Native and Electron, backed
           by Go, .NET Core, Node.js and TypeScript services. I work in Agile teams, use Git daily, and
           keep learning the next tool the product needs.
         </Text>

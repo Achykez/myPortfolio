@@ -30,6 +30,7 @@ export const skills: Skill[] = [
   { id: 13, tech: 'Postgres', icon: 'SiPostgresql', category: 'Data', color: '#4F8BD6' },
   { id: 11, tech: 'MongoDB', icon: 'SiMongodb', category: 'Data', color: '#47A248' },
   { id: 9, tech: 'SQL', icon: 'SiMysql', category: 'Data', color: '#4479A1' },
+  { id: 17, tech: 'Redux Toolkit', icon: 'SiRedux', category: 'Frontend', color: '#764ABC' },
   { id: 4, tech: 'Electron.js', icon: 'SiElectron', category: 'Desktop', color: '#47848F' },
 ];
 
@@ -150,15 +151,15 @@ export const featuredProjects: Project[] = [
     description:
       'A Nigerian platform for peer-to-peer fiat trading, peer-to-peer lending, leverage trading and equity investment in vetted companies.',
     highlights: [
-      'P2P fiat trading with live USD/NGN rates',
-      'Peer-to-peer lending and equity investing',
-      'Leverage trading on USD/NGN and top FX pairs',
+      'Admin platform for P2P fiat and crypto trading',
+      'Paystack, Monnify and Tranzakt payment integrations',
+      'Live USD/NGN rates, lending and equity investing',
     ],
     image: '/projects/ibx.jpg',
     accent: '#8b5cf6',
     appType: 'web',
     appUrl: 'https://www.ibxp2p.com',
-    tags: ['Fintech', 'Trading', 'Frontend'],
+    tags: ['React', 'RTK Query', 'Fintech'],
   },
   {
     _id: 'featured-oneway',
@@ -168,15 +169,15 @@ export const featuredProjects: Project[] = [
     description:
       'An AI-powered inventory and self-checkout suite for supermarkets, with branded vendor storefronts and a scan-and-go shopping app.',
     highlights: [
-      'Inventory and POS for vendors',
-      'Scan-and-go self-checkout for shoppers',
-      'Branded storefronts with real-time stock sync',
+      'In-store purchase flow for customers and vendors',
+      'Scan-and-go self-checkout and POS inventory',
+      'Next.js, RTK Query and REST APIs',
     ],
     image: '/projects/oneway.jpg',
     accent: '#f97316',
     appType: 'web',
     appUrl: 'https://tryoneway.com',
-    tags: ['Retail', 'Inventory', 'Frontend'],
+    tags: ['Next.js', 'RTK Query', 'Retail'],
   },
 ];
 
@@ -187,49 +188,86 @@ export const suspendedProjects: string[] = ['Imgos AI'];
 export interface Experience {
   company: string;
   role: string;
+  period?: string;
   current?: boolean;
-  url?: string;
-  summary: string;
+  links?: { label: string; url: string }[];
+  bullets: string[];
+  tags?: string[];
 }
 
-// Order: newest / current first. Dates are intentionally omitted until confirmed.
+// Newest / current first. Sourced from LinkedIn (Dinng intentionally omitted).
 export const experience: Experience[] = [
   {
     company: 'Tenece Professional Services',
-    role: 'Frontend Engineer',
+    role: 'Software Engineer · Frontend',
+    period: 'Mar 2021 – Present',
     current: true,
-    url: 'https://www.tenece.com',
-    summary: 'Frontend engineer on the professional services engineering team.',
+    links: [{ label: 'tenece.com', url: 'https://www.tenece.com' }],
+    bullets: [
+      'NSIA Supply-Chain: contributed to an in-house React and TypeScript app that monitors raw material distribution, using Redux Toolkit and RTK Query.',
+      '9mobile website revamp: part of the team that rebuilt the E-shop, CMS and main website with Next.js, React Query and TypeScript.',
+      'LuxFrica: maintained a 3D shopping mall web app built with Unity and React.',
+      'Mentor at Codeville Academy, guiding interns on the frontend web development path.',
+    ],
+    tags: ['React', 'Next.js', 'TypeScript', 'RTK Query', 'React Query'],
   },
   {
     company: 'VeelNeel TechCodes',
     role: 'Lead Engineer',
     current: true,
-    url: 'https://veelneeltechcodes.com',
-    summary: 'Leading engineering across MedNexa, Discova and Aeteron Robotics.',
+    links: [{ label: 'veelneeltechcodes.com', url: 'https://veelneeltechcodes.com' }],
+    bullets: [
+      'Leading engineering across MedNexa, Discova and Aeteron Robotics.',
+      'Frontend and mobile developer for Lico Leverage, with iOS and Android apps coming soon.',
+    ],
+    tags: ['Next.js', 'Go', '.NET Core', 'React Native'],
+  },
+  {
+    company: 'IBX Team',
+    role: 'Frontend Developer · Full Stack Engineer',
+    period: 'Mar 2024 – Dec 2025',
+    links: [
+      { label: 'ibxp2p.com', url: 'https://www.ibxp2p.com' },
+      { label: 'tryoneway.com', url: 'https://tryoneway.com' },
+    ],
+    bullets: [
+      'IBX Admin: built and maintained the administration platform for a P2P fiat and crypto trading product, using React and RTK Query.',
+      'Oneway: built the in-store purchase experience across customer and vendor apps with Next.js, RTK Query and REST APIs.',
+      'Integrated Paystack, Monnify and the Tranzakt Payment Platform into web payment workflows.',
+    ],
+    tags: ['React', 'Next.js', 'RTK Query', 'Paystack', 'Monnify'],
+  },
+  {
+    company: 'HOLON Labs',
+    role: 'Mobile Engineer',
+    period: 'Jan 2024 – Jan 2025',
+    bullets: [
+      'Delivered 4 production React Native and Expo apps for iOS and Android: Facecraft, Palm Reader, AI Zodiac and an IQ assessment platform.',
+      'Built onboarding, user journeys, state management and REST API integrations through to result screens.',
+    ],
+    tags: ['React Native', 'Expo', 'TypeScript', 'REST APIs'],
   },
   {
     company: 'Lico Leverage',
     role: 'Frontend & Mobile Developer',
-    url: 'https://licoleverage.ng',
-    summary: 'Investment platform frontend, with iOS and Android apps coming soon.',
-  },
-  {
-    company: 'Ibx Exchange',
-    role: 'Former Lead Frontend Engineer',
-    url: 'https://www.ibxp2p.com',
-    summary: 'Led the frontend for a P2P trading, lending and investment platform.',
-  },
-  {
-    company: 'Oneway',
-    role: 'Former Lead Frontend Engineer',
-    url: 'https://tryoneway.com',
-    summary: 'Led the frontend for an AI inventory and self-checkout suite.',
+    links: [{ label: 'licoleverage.ng', url: 'https://licoleverage.ng' }],
+    bullets: ['Investment platform frontend, with iOS and Android apps coming soon.'],
+    tags: ['Fintech', 'Frontend', 'Mobile'],
   },
   {
     company: 'Tranzakt Finance',
     role: 'Frontend Engineer',
-    url: 'https://tranzakt.finance',
-    summary: 'Built the customer-facing frontend for a payments company.',
+    links: [{ label: 'tranzakt.finance', url: 'https://tranzakt.finance' }],
+    bullets: ['Built the customer-facing frontend for a payments company with Next.js and modular CSS.'],
+    tags: ['Next.js', 'Modular CSS'],
+  },
+  {
+    company: 'Genesys / Tenece Professional Services',
+    role: 'Development Intern',
+    bullets: [
+      'Trained in HTML, CSS, JavaScript and TypeScript on real projects, and studied production codebases including Learnable, NSIA Supply Chain CRM and Partzshop.',
+      'Mentored and supported new interns on frontend work, code reviews and project guidance.',
+    ],
+    tags: ['JavaScript', 'TypeScript'],
   },
 ];

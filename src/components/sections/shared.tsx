@@ -8,7 +8,7 @@ import {
 } from 'react-icons/fa';
 import {
   SiNextdotjs, SiTypescript, SiJavascript, SiMysql, SiPython, SiElectron,
-  SiMongodb, SiExpo, SiPostgresql, SiTailwindcss, SiExpress, SiGo, SiDotnet,
+  SiMongodb, SiExpo, SiPostgresql, SiTailwindcss, SiExpress, SiGo, SiDotnet, SiRedux,
 } from 'react-icons/si';
 
 export const iconMap: Record<string, React.ReactNode> = {
@@ -17,7 +17,7 @@ export const iconMap: Record<string, React.ReactNode> = {
   SiTypescript: <SiTypescript />, SiJavascript: <SiJavascript />, SiMysql: <SiMysql />,
   SiPython: <SiPython />, SiElectron: <SiElectron />, SiMongodb: <SiMongodb />,
   SiExpo: <SiExpo />, SiPostgresql: <SiPostgresql />, SiTailwindcss: <SiTailwindcss />,
-  SiExpress: <SiExpress />, SiGo: <SiGo />, SiDotnet: <SiDotnet />,
+  SiExpress: <SiExpress />, SiGo: <SiGo />, SiDotnet: <SiDotnet />, SiRedux: <SiRedux />,
 };
 
 export const fadeInUp = {

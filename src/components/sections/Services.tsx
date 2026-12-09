@@ -15,7 +15,7 @@ const services = [
   {
     icon: <FiSmartphone />, title: 'Mobile apps',
     text: 'Cross-platform iOS and Android apps that share logic with the web product.',
-    stack: ['React Native', 'Expo'], proof: 'Lico Leverage (coming soon)',
+    stack: ['React Native', 'Expo'], proof: '4 apps at HOLON Labs · Lico Leverage',
   },
   {
     icon: <FiServer />, title: 'Backend services & APIs',
