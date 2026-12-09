@@ -33,7 +33,7 @@ export const stagger = {
 export const revealProps = {
   initial: 'hidden',
   whileInView: 'visible',
-  viewport: { once: true, amount: 0.15 },
+  viewport: { once: true, amount: 'some' },
   variants: stagger,
 } as const;
 

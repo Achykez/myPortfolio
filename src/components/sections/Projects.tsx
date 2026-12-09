@@ -34,7 +34,7 @@ function CaseStudy({
       $i={index}
       initial={{ opacity: 0, y: 60 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
+      viewport={{ once: true, amount: 'some' }}
       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}>
       <Glow $accent={accent} aria-hidden />
       <Info>
@@ -130,7 +130,7 @@ export function Projects({
           {loading && more.length === 0 ? (
             <Center><Loader size="small" /></Center>
           ) : (
-            <MiniGrid initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.1 }}
+            <MiniGrid initial="hidden" whileInView="visible" viewport={{ once: true, amount: 'some' }}
               variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.07 } } }}>
               {more.map((p) => <MiniCard key={p._id || p.title} project={p} onOpen={onOpen} />)}
             </MiniGrid>
